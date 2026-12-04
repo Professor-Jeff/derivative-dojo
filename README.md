@@ -9,8 +9,8 @@ the difference quotient [f(x+h) − f(x)] / h.
 
 ## The page
 
-- **Graph + bike.** Sliders for x (back wheel) and h (wheelbase, can be
-  negative). Buttons: park the back wheel at the problem's point, h ÷ 2,
+- **Graph + bike.** Sliders for x (back wheel) and h (the horizontal gap
+  between the wheels, i.e. the run, not the bike's length; can be negative). Buttons: park the back wheel at the problem's point, h ÷ 2,
   h × 2, *Shrink the bike* (h slides geometrically to 0.001), *Set h = 0*
   (the bike collapses: 0/0), and zoom in/out on the back wheel. Toggles for
   the rise/run legs, the extended secant, and the tangent (the answer, off by
