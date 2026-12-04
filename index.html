@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derivative Dojo: ride the secant</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+  :root {
+    --ink: #1f2328; --muted: #656d76; --line: #d0d7de; --bg: #f6f8fa; --card: #fff;
+    --accent: #2563eb; --curve: #1f2328; --bike: #c2410c; --tan: #1b7f2a; --ok: #1b7f2a; --bad: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { padding: .8rem 1rem .4rem; max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 1.35rem; margin: 0 0 .35rem; }
+  .prompt { margin: 0; font-size: 1.15rem; line-height: 1.6; }
+  .meta { color: var(--muted); font-size: .9rem; margin-top: .3rem; display: flex; gap: .4rem 1rem; flex-wrap: wrap; align-items: center; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: .5rem 1rem 1.5rem; }
+  .board { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 1rem; align-items: start; }
+  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+  .col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .75rem; }
+  .card h2 { font-size: 1rem; margin: 0 0 .5rem; }
+  button { font: inherit; font-size: .92rem; padding: .35rem .7rem; border: 1px solid #b6bec8; border-radius: 6px; background: #fff; cursor: pointer; color: var(--ink); }
+  button:hover:not(:disabled) { background: #eef2f6; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover:not(:disabled) { background: #1d4ed8; }
+  select, input[type=text] { font: inherit; font-size: .95rem; padding: .3rem .45rem; border: 1px solid #b6bec8; border-radius: 6px; }
+  input[type=text] { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  label { cursor: pointer; }
+
+  #plot { width: 100%; height: auto; display: block; background: #fff; border-radius: 6px; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .grid line { stroke: #eef1f4; }
+  .axis { stroke: #8c959f; stroke-width: 1.2; }
+  .ticklbl { font-size: 11px; fill: var(--muted); }
+  .curve { fill: none; stroke: var(--curve); stroke-width: 3; }
+  .secant { stroke: var(--bike); stroke-width: 1.5; stroke-dasharray: 7 5; }
+  .tangent { stroke: var(--tan); stroke-width: 2; }
+  .leg { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+  .leglbl { font-size: 13px; font-weight: 700; fill: var(--accent); }
+  .drop { stroke: #8c959f; stroke-dasharray: 2 3; }
+  .xlbl { font-size: 13px; font-weight: 700; fill: var(--ink); }
+  .wheel { fill: rgba(255,255,255,.55); stroke: #1f2328; stroke-width: 3; }
+  .spoke { stroke: #57606a; stroke-width: 1; }
+  .hub { fill: var(--bike); stroke: #fff; stroke-width: 1.5; }
+  .frame { stroke: var(--bike); stroke-width: 5; stroke-linecap: round; fill: none; }
+  .frame2 { stroke: var(--bike); stroke-width: 3; stroke-linecap: round; fill: none; }
+  .warn { fill: var(--bad); font-size: 14px; font-weight: 700; }
+
+  .ctl { display: grid; grid-template-columns: 9.5rem 1fr 6.5rem; gap: .35rem .6rem; align-items: center; margin-top: .6rem; }
+  .ctl input[type=range] { width: 100%; }
+  .ctl .val { font-family: ui-monospace, Menlo, monospace; font-size: .95rem; text-align: right; }
+  .ctl .name { font-size: .92rem; }
+  .ctl .name b { font-family: Georgia, serif; font-style: italic; }
+  .btns { display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; margin-top: .55rem; }
+  .btns .sp { flex: 1; }
+  .small { font-size: .85rem; color: var(--muted); }
+
+  .eq { font-size: 1.05rem; overflow-x: auto; padding: .2rem 0; }
+  .eq .row { margin: .35rem 0; }
+  .tilt { display: flex; align-items: baseline; gap: .6rem; margin-top: .4rem; padding: .5rem .6rem; background: #fff7ed; border-left: 4px solid var(--bike); border-radius: 6px; }
+  .tilt .big { font-size: 1.6rem; font-weight: 700; font-family: ui-monospace, Menlo, monospace; color: var(--bike); }
+  .note { margin: .5rem 0 0; padding: .45rem .6rem; border-radius: 6px; font-size: .92rem; line-height: 1.4; }
+  .note.bad { background: #fef3f2; color: var(--bad); border-left: 4px solid var(--bad); }
+  .note.ok { background: #effaf1; color: #14532d; border-left: 4px solid var(--ok); }
+  .note.info { background: #f3f7ff; border-left: 4px solid var(--accent); }
+
+  .task { margin: .6rem 0 0; padding-top: .6rem; border-top: 1px solid var(--line); }
+  .task:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  .task h3 { font-size: .95rem; margin: 0 0 .35rem; }
+  .task p { margin: .25rem 0; font-size: .93rem; line-height: 1.4; }
+  .inrow { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; margin-top: .35rem; }
+  .inrow input[type=text] { flex: 1; min-width: 12rem; }
+  .readas { font-size: .9rem; color: var(--muted); margin-top: .3rem; min-height: 1.2em; }
+  ol.hints, ol.steps { margin: .4rem 0 0; padding-left: 1.3rem; }
+  ol.hints li, ol.steps li { margin: .35rem 0; font-size: .93rem; line-height: 1.45; }
+  ol.steps li > div, ol.hints li { overflow-x: auto; overflow-y: hidden; }
+  ol.steps li .why { display: block; color: var(--muted); font-size: .86rem; }
+
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { padding: .25rem .5rem; border-bottom: 1px solid var(--line); text-align: right; font-family: ui-monospace, Menlo, monospace; }
+  th { font-family: inherit; color: var(--muted); font-weight: 600; }
+  tr.near td { background: #fff7ed; font-weight: 700; }
+  footer { max-width: 1280px; margin: 0 auto; padding: 0 1rem 1.5rem; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Derivative Dojo <span class="small">· ride the secant</span></h1>
+  <p class="prompt" id="prompt"></p>
+  <div class="meta">
+    <label>Function <select id="fnSel"></select></label>
+    <label>Find the slope at <select id="aSel"></select></label>
+    <span>The back wheel sits at <i>x</i>, the front wheel at <i>x + h</i>. The bike's tilt is the difference quotient.</span>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="board">
+  <div class="col">
+    <div class="card">
+      <svg id="plot" viewBox="0 0 760 480" role="img" aria-label="Graph of the function with a bike whose back wheel is at x and front wheel at x plus h"></svg>
+      <div class="ctl">
+        <span class="name">Back wheel <b>x</b></span>
+        <input type="range" id="xR" step="0.01" aria-label="back wheel position x">
+        <span class="val" id="xV"></span>
+        <span class="name">Wheelbase <b>h</b></span>
+        <input type="range" id="hR" step="any" aria-label="distance between wheels h">
+        <span class="val" id="hV"></span>
+      </div>
+      <div class="btns">
+        <button id="parkBtn">Park back wheel at <span id="parkA"></span></button>
+        <button id="halveBtn" title="Halve h">h ÷ 2</button>
+        <button id="doubleBtn" title="Double h">h × 2</button>
+        <button id="shrinkBtn" class="primary">Shrink the bike ▸</button>
+        <button id="zeroBtn">Set h = 0</button>
+        <span class="sp"></span>
+        <button id="zoomIn" title="Zoom in on the back wheel">Zoom +</button>
+        <button id="zoomOut" title="Zoom out">Zoom −</button>
+      </div>
+      <div class="btns">
+        <label><input type="checkbox" id="legsChk" checked> Show rise and run</label>
+        <label><input type="checkbox" id="secChk" checked> Extend the frame (secant line)</label>
+        <label><input type="checkbox" id="tanChk"> Show the road's own slope at the back wheel (tangent)</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Shrinking-bike table <span class="small">(back wheel at <i>x</i> = <span id="tblX"></span>)</span></h2>
+      <table id="tbl"><thead><tr><th>h</th><th>f(x + h)</th><th>f(x)</th><th>tilt = [f(x+h) − f(x)] / h</th></tr></thead><tbody></tbody></table>
+      <p class="small">Watch the last column as h gets small from both sides. What number is it heading toward? Then look at h = 0.</p>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <h2>The bike's tilt, right now</h2>
+      <div class="eq" id="eqLive"></div>
+      <div class="tilt"><span>tilt (rise ÷ run)</span><span class="big" id="tiltV"></span></div>
+      <div id="liveNote"></div>
+    </div>
+
+    <div class="card" id="work">
+      <h2>Now do it by hand: find <span id="workGoal"></span></h2>
+
+      <div class="task">
+        <h3>1. Why can't we just plug in h = 0?</h3>
+        <div class="eq" id="eqA"></div>
+        <div class="btns"><button id="tryZero">Plug in h = 0</button></div>
+        <div id="zeroOut"></div>
+      </div>
+
+      <div class="task">
+        <h3>2. Rewrite it so the h cancels</h3>
+        <p>Do the algebra on paper. When the h on the bottom has cancelled, type what is left. It can (and should) still have h in it.</p>
+        <div class="inrow">
+          <input type="text" id="simpIn" placeholder="e.g. -1/(2(2+h))" autocomplete="off" spellcheck="false" aria-label="your simplified difference quotient">
+          <button id="simpBtn" class="primary">Check my algebra</button>
+        </div>
+        <div class="readas" id="simpRead"></div>
+        <div id="simpOut"></div>
+        <p class="small">Type <code>sqrt(…)</code> for √, <code>^</code> for powers. <code>2(2+h)</code> means 2·(2+h).</p>
+      </div>
+
+      <div class="task">
+        <h3>3. Now let h → 0</h3>
+        <div class="inrow">
+          <span id="ansLbl"></span>
+          <input type="text" id="ansIn" placeholder="a number, e.g. -1/4" autocomplete="off" spellcheck="false" aria-label="your value of the derivative">
+          <button id="ansBtn" class="primary">Check</button>
+        </div>
+        <div id="ansOut"></div>
+      </div>
+
+      <div class="task">
+        <h3>Stuck? Factoring hints</h3>
+        <ol class="hints" id="hints"></ol>
+        <div class="btns"><button id="hintBtn">Show a hint</button><button id="stepBtn">Show the next line of the worked solution</button></div>
+        <ol class="steps" id="steps"></ol>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<footer>Link to a particular problem with <code>#f=recip&amp;a=2</code> (f = recip, square, sqrt, cube). Everything runs in the browser; nothing is submitted.</footer>
+
+<script>
+'use strict';
+// ---------- functions ----------
+// Each: f, df (true derivative), dom, view, x/h slider ranges, choices of a,
+// tex(arg) for f(arg), hints, and worked steps at a.
+const nz = v => (Object.is(v, -0) ? 0 : v);
+function sq(n) { const r = Math.round(Math.sqrt(n)); return r * r === n ? r : null; }
+const sgnTerm = (c, body) => (c < 0 ? ' - ' + (c === -1 && body ? '' : Math.abs(c)) : ' + ' + (c === 1 && body ? '' : c)) + body;
+
+const FNS = {
+  recip: {
+    label: 'f(x) = 1/x', tex: a => `\\frac{1}{${a}}`, ftex: '\\frac{1}{x}', dtex: '-\\frac{1}{x^2}',
+    f: x => 1 / x, df: x => -1 / (x * x), dom: x => x !== 0,
+    view: [0, 6, -0.6, 4.2], xr: [0.25, 5.5], hr: [-1.5, 3], as: [2, 1, 3, 4], a0: 2, h0: 1.5,
+    hints: [
+      'Plug in h = 0 first and you get 0/0. That means a factor of h is hiding in the top, ready to cancel the h on the bottom. Your job is to dig it out.',
+      'The top is a difference of two fractions, 1/(a+h) − 1/a. Give them a common denominator: a(a+h).',
+      'After combining, the top should be a single number times h. Don\'t multiply out the bottom: you want to keep its factors where you can see them.',
+      'Dividing by h is the same as multiplying by 1/h. Cancel the h. What is left should not blow up when h = 0.',
+    ],
+    steps: a => [
+      [`\\frac{f(${a}+h)-f(${a})}{h} = \\frac{\\frac{1}{${a}+h}-\\frac{1}{${a}}}{h}`, 'Write out the definition.'],
+      [`\\frac{1}{${a}+h}-\\frac{1}{${a}} = \\frac{${a}}{${a}(${a}+h)}-\\frac{${a}+h}{${a}(${a}+h)} = \\frac{${a}-(${a}+h)}{${a}(${a}+h)}`, 'Common denominator for the two fractions on top.'],
+      [`= \\frac{-h}{${a}(${a}+h)}`, `The ${a}'s cancel and a lone h appears: there's the hidden factor.`],
+      [`\\frac{-h}{${a}(${a}+h)} \\div h = \\frac{-h}{${a}(${a}+h)}\\cdot\\frac{1}{h} = \\frac{-1}{${a}(${a}+h)}`, 'Divide by h: the h cancels (fine, because h ≠ 0 while we take the limit).'],
+      [`f'(${a}) = \\lim_{h\\to 0}\\frac{-1}{${a}(${a}+h)} = \\frac{-1}{${a}(${a}+0)} = ${fracTex(-1, a * a)}`, 'Now h = 0 is safe to plug in.'],
+    ],
+  },
+  square: {
+    label: 'f(x) = x²', tex: a => (/^[a-z0-9.]+$/i.test(a) ? `${a}^2` : `(${a})^2`), ftex: 'x^2', dtex: '2x',
+    f: x => x * x, df: x => 2 * x, dom: () => true,
+    view: [-3.2, 3.2, -1, 9], xr: [-2.5, 2.5], hr: [-2, 2], as: [3, 1, 2, -1], a0: 1, h0: 1,
+    hints: [
+      'Plug in h = 0 and you get 0/0, so there\'s an h hiding in the top.',
+      'Expand (a+h)² = a² + 2ah + h². Be careful: it is not a² + h².',
+      'The a² terms cancel. Every term left on top has an h in it, so factor it out: h(…).',
+      'Cancel h(…)/h. What is left is defined at h = 0.',
+    ],
+    steps: a => [
+      [`\\frac{f(${a}+h)-f(${a})}{h} = \\frac{(${a}+h)^2-${pw(a, 2)}}{h}`, 'Write out the definition.'],
+      [`= \\frac{${a * a}${sgnTerm(2 * a, 'h')} + h^2-${a * a}}{h}`, `Expand (${a}+h)².`],
+      [`= \\frac{${2 * a}h + h^2}{h} = \\frac{h(${2 * a}+h)}{h}`, `The ${a * a}'s cancel; factor out the h.`],
+      [`= ${2 * a}+h`, 'Cancel the h (h ≠ 0 while taking the limit).'],
+      [`f'(${a}) = \\lim_{h\\to 0}(${2 * a}+h) = ${2 * a}`, 'Now plug in h = 0.'],
+    ],
+  },
+  sqrt: {
+    label: 'f(x) = √x', tex: a => `\\sqrt{${a}}`, ftex: '\\sqrt{x}', dtex: '\\frac{1}{2\\sqrt{x}}',
+    f: x => Math.sqrt(x), df: x => 0.5 / Math.sqrt(x), dom: x => x >= 0,
+    view: [-0.3, 9.5, -0.6, 3.6], xr: [0, 9], hr: [-2, 4], as: [4, 1, 9], a0: 4, h0: 3,
+    hints: [
+      'Plug in h = 0 and you get 0/0. But square roots don\'t expand, so you can\'t just multiply out.',
+      'Multiply the top and the bottom by the conjugate, √(a+h) + √a. (That\'s multiplying by 1.)',
+      '(√A − √B)(√A + √B) = A − B. On top that leaves (a+h) − a = h. Leave the bottom factored: h(√(a+h) + √a).',
+      'Cancel the h. What is left is defined at h = 0.',
+    ],
+    steps: a => { const r = sq(a), R = r !== null ? r : `\\sqrt{${a}}`; return [
+      [`\\frac{f(${a}+h)-f(${a})}{h} = \\frac{\\sqrt{${a}+h}-${R}}{h}`, 'Write out the definition.'],
+      [`= \\frac{\\sqrt{${a}+h}-${R}}{h}\\cdot\\frac{\\sqrt{${a}+h}+${R}}{\\sqrt{${a}+h}+${R}}`, 'Multiply by the conjugate over itself.'],
+      [`= \\frac{(${a}+h)-${a}}{h\\left(\\sqrt{${a}+h}+${R}\\right)} = \\frac{h}{h\\left(\\sqrt{${a}+h}+${R}\\right)}`, 'Difference of squares on top; keep the bottom factored.'],
+      [`= \\frac{1}{\\sqrt{${a}+h}+${R}}`, 'Cancel the h.'],
+      [`f'(${a}) = \\frac{1}{\\sqrt{${a}}+${R}} = ${r !== null ? fracTex(1, 2 * r) : `\\frac{1}{2\\sqrt{${a}}}`}`, 'Now plug in h = 0.'],
+    ]; },
+  },
+  cube: {
+    label: 'f(x) = x³', tex: a => (/^[a-z0-9.]+$/i.test(a) ? `${a}^3` : `(${a})^3`), ftex: 'x^3', dtex: '3x^2',
+    f: x => x * x * x, df: x => 3 * x * x, dom: () => true,
+    view: [-2.2, 2.2, -4.5, 4.5], xr: [-1.8, 1.8], hr: [-1.5, 1.5], as: [1, 2, -1], a0: 1, h0: 0.8,
+    hints: [
+      'Plug in h = 0 and you get 0/0, so there\'s an h hiding in the top.',
+      'Expand (a+h)³ = a³ + 3a²h + 3ah² + h³.',
+      'The a³ terms cancel. Factor h out of what is left: h(3a² + 3ah + h²).',
+      'Cancel the h. What is left is defined at h = 0.',
+    ],
+    steps: a => [
+      [`\\frac{f(${a}+h)-f(${a})}{h} = \\frac{(${a}+h)^3-${pw(a, 3)}}{h}`, 'Write out the definition.'],
+      [`= \\frac{${a ** 3}${sgnTerm(3 * a * a, 'h')}${sgnTerm(3 * a, 'h^2')} + h^3 ${a ** 3 < 0 ? '+ ' + (-(a ** 3)) : '- ' + a ** 3}}{h}`, `Expand (${a}+h)³.`],
+      [`= \\frac{h(${3 * a * a}${sgnTerm(3 * a, 'h')} + h^2)}{h}`, 'The constants cancel; factor out the h.'],
+      [`= ${3 * a * a}${sgnTerm(3 * a, 'h')} + h^2`, 'Cancel the h.'],
+      [`f'(${a}) = ${3 * a * a}`, 'Now plug in h = 0.'],
+    ],
+  },
+};
+function pw(a, n) { return a < 0 ? `(${a})^${n}` : `${a ** n}`; }
+function fracTex(p, q) {
+  const g = gcd(Math.abs(p), Math.abs(q)); p /= g; q /= g;
+  if (q < 0) { p = -p; q = -q; }
+  if (q === 1) return String(p);
+  return (p < 0 ? '-' : '') + `\\frac{${Math.abs(p)}}{${q}}`;
+}
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+
+// ---------- expression parser (no eval) ----------
+function parseExpr(src) {
+  src = src.replace(/\*\*/g, '^').replace(/√/g, 'sqrt').replace(/[·×]/g, '*').replace(/[−–]/g, '-').replace(/÷/g, '/');
+  const toks = []; const re = /\s*(\d+\.?\d*|\.\d+|[a-zA-Z]+|[()+\-*/^])/y; let m;
+  re.lastIndex = 0;
+  while (re.lastIndex < src.length) {
+    const at = re.lastIndex;
+    if (/^\s*$/.test(src.slice(at))) break;
+    m = re.exec(src);
+    if (!m) throw new Error(`I can't read “${src.slice(at).trim()[0]}”`);
+    const t = m[1];
+    if (/^[a-zA-Z]+$/.test(t) && !['sqrt', 'pi'].includes(t.toLowerCase())) {
+      for (const c of t) { if (!'xha'.includes(c)) throw new Error(`Unknown name “${t}”. Use h (and x if you like).`); toks.push(c); }
+    } else toks.push(t.toLowerCase());
+  }
+  let i = 0;
+  const peek = () => toks[i], eat = t => { if (toks[i] !== t) throw new Error(t === ')' ? 'Missing a closing )' : `Expected ${t}`); i++; };
+  const startsAtom = t => t !== undefined && (/^[\d.]/.test(t) || /^[a-z]/.test(t) || t === '(');
+  function expr() {
+    let n = term();
+    while (peek() === '+' || peek() === '-') { const op = toks[i++]; n = { op, a: n, b: term() }; }
+    return n;
+  }
+  function term() {
+    let n = unary();
+    for (;;) {
+      if (peek() === '*' || peek() === '/') { const op = toks[i++]; n = { op, a: n, b: unary() }; }
+      else if (startsAtom(peek())) n = { op: '*', a: n, b: power(), imp: true };
+      else return n;
+    }
+  }
+  function unary() {
+    if (peek() === '-') { i++; return { op: 'neg', a: unary() }; }
+    if (peek() === '+') { i++; return unary(); }
+    return power();
+  }
+  function power() {
+    const b = atom();
+    if (peek() === '^') { i++; return { op: '^', a: b, b: unary() }; }
+    return b;
+  }
+  function atom() {
+    const t = toks[i++];
+    if (t === undefined) throw new Error('The expression ends too soon');
+    if (/^[\d.]/.test(t)) return { op: 'num', v: parseFloat(t), s: t };
+    if (t === 'pi') return { op: 'num', v: Math.PI, s: '\\pi' };
+    if (t === 'sqrt') { eat('('); const a = expr(); eat(')'); return { op: 'sqrt', a }; }
+    if (t === '(') { const a = expr(); eat(')'); return { op: 'par', a }; }
+    if ('xha'.includes(t)) return { op: 'var', v: t };
+    throw new Error(`Unexpected “${t}”`);
+  }
+  const tree = expr();
+  if (i < toks.length) throw new Error(toks[i] === ')' ? 'There is an extra )' : `Unexpected “${toks[i]}”`);
+  return tree;
+}
+function evalT(n, env) {
+  switch (n.op) {
+    case 'num': return n.v;
+    case 'var': return env[n.v];
+    case 'par': return evalT(n.a, env);
+    case 'neg': return -evalT(n.a, env);
+    case 'sqrt': return Math.sqrt(evalT(n.a, env));
+    case '+': return evalT(n.a, env) + evalT(n.b, env);
+    case '-': return evalT(n.a, env) - evalT(n.b, env);
+    case '*': return evalT(n.a, env) * evalT(n.b, env);
+    case '/': return evalT(n.a, env) / evalT(n.b, env);
+    case '^': return Math.pow(evalT(n.a, env), evalT(n.b, env));
+  }
+}
+function hasVar(n, v) { return n.op === 'var' ? n.v === v : ['a', 'b'].some(k => n[k] && hasVar(n[k], v)); }
+function toTex(n) {
+  const strip = m => (m.op === 'par' ? m.a : m);
+  switch (n.op) {
+    case 'num': return n.s;
+    case 'var': return n.v;
+    case 'par': return `\\left(${toTex(n.a)}\\right)`;
+    case 'neg': return '-' + toTex(n.a);
+    case 'sqrt': return `\\sqrt{${toTex(n.a)}}`;
+    case '+': return `${toTex(n.a)} + ${toTex(n.b)}`;
+    case '-': return `${toTex(n.a)} - ${toTex(n.b)}`;
+    case '*': return n.imp ? `${toTex(n.a)}${/^[\d.]/.test(toTex(n.b)) ? '\\cdot ' : ''}${toTex(n.b)}` : `${toTex(n.a)} \\cdot ${toTex(n.b)}`;
+    case '/': return `\\frac{${toTex(strip(n.a))}}{${toTex(strip(n.b))}}`;
+    case '^': return `{${toTex(n.a)}}^{${toTex(strip(n.b))}}`;
+  }
+}
+
+// ---------- state ----------
+const $ = id => document.getElementById(id);
+const S = { key: 'recip', a: 2, x: 2, h: 1.5, zoom: 1, hint: 0, step: 0 };
+const F = () => FNS[S.key];
+
+function fmt(v, d = 4) {
+  if (!isFinite(v)) return v > 0 ? '∞' : v < 0 ? '−∞' : 'undefined';
+  if (v === 0) return '0';
+  const av = Math.abs(v);
+  let s = av >= 1e-3 ? (+v.toFixed(d)).toString() : v.toPrecision(3);
+  if (s === '0' || s === '-0') s = v.toPrecision(3);
+  return s.replace('-', '−');
+}
+const texNum = v => fmt(v).replace('−', '-');
+
+function tex(el, s, display) {
+  if (window.katex) { try { katex.render(s, el, { throwOnError: false, displayMode: !!display }); return; } catch (e) {} }
+  el.textContent = s;
+}
+
+// ---------- plot ----------
+const W = 760, H = 480, PAD = 34;
+const svg = $('plot');
+function view() {
+  const [x0, x1, y0, y1] = F().view;
+  if (S.zoom === 1) return { x0, x1, y0, y1 };
+  const cx = S.x, cy = F().dom(S.x) ? F().f(S.x) : (y0 + y1) / 2;
+  const hw = (x1 - x0) / 2 / S.zoom, hh = (y1 - y0) / 2 / S.zoom;
+  return { x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh };
+}
+function niceStep(span) {
+  const raw = span / 8, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  for (const m of [1, 2, 5, 10]) if (raw <= m * p) return m * p;
+  return 10 * p;
+}
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  (parent || svg).appendChild(e); return e;
+}
+function draw() {
+  const f = F(), v = view();
+  const sx = x => PAD + (x - v.x0) / (v.x1 - v.x0) * (W - 2 * PAD);
+  const sy = y => H - PAD - (y - v.y0) / (v.y1 - v.y0) * (H - 2 * PAD);
+  svg.innerHTML = '';
+  const defs = el('defs', {}); const cp = el('clipPath', { id: 'clip' }, defs);
+  el('rect', { x: PAD, y: PAD, width: W - 2 * PAD, height: H - 2 * PAD }, cp);
+  // grid + ticks
+  const g = el('g', { class: 'grid' });
+  const stx = niceStep(v.x1 - v.x0), sty = niceStep(v.y1 - v.y0);
+  const ax = Math.min(Math.max(sx(0), PAD), W - PAD), ay = Math.min(Math.max(sy(0), PAD), H - PAD);
+  for (let t = Math.ceil(v.x0 / stx) * stx; t <= v.x1 + 1e-9; t += stx) {
+    el('line', { x1: sx(t), x2: sx(t), y1: PAD, y2: H - PAD }, g);
+    if (Math.abs(t) > stx / 2) el('text', { x: sx(t), y: Math.min(ay + 15, H - 4), class: 'ticklbl', 'text-anchor': 'middle' }, svg, fmt(+t.toPrecision(6)));
+  }
+  for (let t = Math.ceil(v.y0 / sty) * sty; t <= v.y1 + 1e-9; t += sty) {
+    el('line', { x1: PAD, x2: W - PAD, y1: sy(t), y2: sy(t) }, g);
+    if (Math.abs(t) > sty / 2) el('text', { x: Math.max(ax - 5, 30), y: sy(t) + 4, class: 'ticklbl', 'text-anchor': 'end' }, svg, fmt(+t.toPrecision(6)));
+  }
+  el('line', { x1: PAD, x2: W - PAD, y1: ay, y2: ay, class: 'axis' });
+  el('line', { x1: ax, x2: ax, y1: PAD, y2: H - PAD, class: 'axis' });
+  const clip = el('g', { 'clip-path': 'url(#clip)' });
+  // curve
+  let d = '', pen = false, prevY = null;
+  const N = 700;
+  for (let k = 0; k <= N; k++) {
+    const x = v.x0 + (v.x1 - v.x0) * k / N;
+    const y = f.dom(x) ? f.f(x) : NaN;
+    const ok = isFinite(y) && Math.abs(sy(y)) < 1e5;
+    if (ok && pen && prevY !== null && Math.abs(sy(y) - sy(prevY)) > H * 2) pen = false;
+    if (ok) { d += (pen ? 'L' : 'M') + sx(x).toFixed(2) + ' ' + sy(y).toFixed(2); pen = true; prevY = y; } else { pen = false; prevY = null; }
+  }
+  el('path', { d, class: 'curve' }, clip);
+
+  const x = S.x, h = S.h, xb = x + h;
+  const yA = f.dom(x) ? f.f(x) : NaN, yB = f.dom(xb) ? f.f(xb) : NaN;
+  const okA = isFinite(yA), okB = isFinite(yB);
+  const P = okA ? [sx(x), sy(yA)] : null, Q = okB ? [sx(xb), sy(yB)] : null;
+  const m = (yB - yA) / h;
+
+  // tangent
+  if ($('tanChk').checked && okA && isFinite(f.df(x))) {
+    const s = f.df(x);
+    el('line', { x1: sx(v.x0), y1: sy(yA + s * (v.x0 - x)), x2: sx(v.x1), y2: sy(yA + s * (v.x1 - x)), class: 'tangent' }, clip);
+  }
+  // secant
+  if ($('secChk').checked && okA && okB && h !== 0) {
+    el('line', { x1: sx(v.x0), y1: sy(yA + m * (v.x0 - x)), x2: sx(v.x1), y2: sy(yA + m * (v.x1 - x)), class: 'secant' }, clip);
+  }
+  // drop lines + x labels
+  if (okA) { el('line', { x1: P[0], y1: P[1], x2: P[0], y2: ay, class: 'drop' }, clip); }
+  if (okB && h !== 0) { el('line', { x1: Q[0], y1: Q[1], x2: Q[0], y2: ay, class: 'drop' }, clip); }
+  const lblY = Math.min(ay + 30, H - 6);
+  if (P) el('text', { x: P[0], y: lblY, class: 'xlbl', 'text-anchor': h >= 0 ? 'end' : 'start' }, svg, 'x');
+  if (Q && h !== 0) el('text', { x: Q[0], y: lblY, class: 'xlbl', 'text-anchor': h >= 0 ? 'start' : 'end' }, svg, ' x+h ');
+  // rise / run legs
+  if ($('legsChk').checked && okA && okB && h !== 0) {
+    el('line', { x1: P[0], y1: P[1], x2: Q[0], y2: P[1], class: 'leg' }, clip);
+    el('line', { x1: Q[0], y1: P[1], x2: Q[0], y2: Q[1], class: 'leg' }, clip);
+    if (Math.abs(Q[0] - P[0]) > 22) el('text', { x: (P[0] + Q[0]) / 2, y: P[1] + (Q[1] < P[1] ? 16 : -7), class: 'leglbl', 'text-anchor': 'middle' }, clip, 'h');
+    if (Math.abs(Q[1] - P[1]) > 22) el('text', { x: Q[0] + (h > 0 ? 7 : -7), y: (P[1] + Q[1]) / 2 + 4, class: 'leglbl', 'text-anchor': h > 0 ? 'start' : 'end' }, clip, 'rise');
+  }
+  // bike
+  if (P && Q) drawBike(clip, P, Q, h);
+  else if (P) drawWheel(clip, P);
+  if (!okB) el('text', { x: W / 2, y: PAD + 20, class: 'warn', 'text-anchor': 'middle' }, svg, 'The front wheel is off the road: f(x + h) is undefined.');
+  else if (!okA) el('text', { x: W / 2, y: PAD + 20, class: 'warn', 'text-anchor': 'middle' }, svg, 'The back wheel is off the road: f(x) is undefined.');
+  if (S.zoom > 1) el('text', { x: W - PAD - 4, y: PAD + 14, class: 'ticklbl', 'text-anchor': 'end' }, svg, `zoom ×${S.zoom}`);
+}
+const R = 15;
+function drawWheel(g, P) {
+  el('circle', { cx: P[0], cy: P[1], r: R, class: 'wheel' }, g);
+  for (let k = 0; k < 4; k++) { const t = k * Math.PI / 4; el('line', { x1: P[0] - R * Math.cos(t), y1: P[1] - R * Math.sin(t), x2: P[0] + R * Math.cos(t), y2: P[1] + R * Math.sin(t), class: 'spoke' }, g); }
+  el('circle', { cx: P[0], cy: P[1], r: 4, class: 'hub' }, g);
+}
+function drawBike(g, P, Q, h) {
+  const dx = Q[0] - P[0], dy = Q[1] - P[1], L = Math.hypot(dx, dy);
+  let u = L > 0.5 ? [dx / L, dy / L] : [h >= 0 ? 1 : -1, 0];
+  let n = [u[1], -u[0]]; if (n[1] > 0) n = [-n[0], -n[1]];   // perpendicular, pointing up on screen
+  const fw = h >= 0 ? 1 : -1;                                   // bike faces the front wheel
+  const at = (p, a, b) => [p[0] + u[0] * a + n[0] * b, p[1] + u[1] * a + n[1] * b];
+  const seat = at(P, L * 0.3, 30), bar = at(Q, -6 * fw, 34), bb = at(P, L * 0.45, 0);
+  drawWheel(g, P); drawWheel(g, Q);
+  el('line', { x1: P[0], y1: P[1], x2: Q[0], y2: Q[1], class: 'frame' }, g);            // the frame IS the secant segment
+  el('path', { d: `M${P[0]} ${P[1]} L${seat[0]} ${seat[1]} L${bar[0]} ${bar[1]} L${Q[0]} ${Q[1]} M${seat[0]} ${seat[1]} L${bb[0]} ${bb[1]}`, class: 'frame2' }, g);
+  const s1 = at(seat, -9, 2), s2 = at(seat, 9, 2), b2 = at(bar, 8 * fw, 4);
+  el('line', { x1: s1[0], y1: s1[1], x2: s2[0], y2: s2[1], stroke: '#1f2328', 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+  el('line', { x1: bar[0], y1: bar[1], x2: b2[0], y2: b2[1], stroke: '#1f2328', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  el('circle', { cx: P[0], cy: P[1], r: 4, class: 'hub' }, g); el('circle', { cx: Q[0], cy: Q[1], r: 4, class: 'hub' }, g);
+}
+
+// ---------- live equation + table ----------
+function plus(x, h) { return h < 0 ? `${texNum(x)} - ${texNum(-h)}` : `${texNum(x)} + ${texNum(h)}`; }
+function live() {
+  const f = F(), x = S.x, h = S.h, xb = x + h;
+  const A = f.dom(x) ? f.f(x) : NaN, B = f.dom(xb) ? f.f(xb) : NaN;
+  const box = $('eqLive'); box.innerHTML = '';
+  const rows = [
+    `f(x) = ${f.ftex}`,
+    `\\frac{f(x+h)-f(x)}{h} = \\frac{${f.tex('x+h')} - ${f.tex('x')}}{h}`,
+    `= \\frac{${f.tex(plus(x, h))} - ${f.tex(texNum(x))}}{${texNum(h)}}`,
+  ];
+  if (h === 0) rows.push(`= \\frac{${texNum(A)} - ${texNum(A)}}{0} = \\frac{0}{0}\\;\\;\\text{?!}`);
+  else if (isFinite(A) && isFinite(B)) rows.push(`= \\frac{${texNum(B)} - ${texNum(A)}}{${texNum(h)}} = \\frac{${texNum(B - A)}}{${texNum(h)}} = ${texNum((B - A) / h)}`);
+  else rows.push(`\\text{undefined: } ${!isFinite(B) ? 'f(x+h)' : 'f(x)'} \\text{ does not exist}`);
+  for (const r of rows) { const d = document.createElement('div'); d.className = 'row'; box.appendChild(d); tex(d, r, true); }
+  const tilt = h === 0 ? '0/0' : (isFinite(A) && isFinite(B) ? fmt((B - A) / h) : '—');
+  $('tiltV').textContent = tilt;
+  const note = $('liveNote');
+  if (h === 0) note.innerHTML = '<p class="note bad">With h = 0 both wheels sit on the same spot. A bike with no length has no tilt: rise 0 over run 0 is not a number. The derivative is what the tilt is <b>heading toward</b> as h shrinks, not the tilt at h = 0.</p>';
+  else if (f.key === 'recip' && x > 0 && xb < 0) note.innerHTML = '<p class="note bad">The front wheel jumped across the asymptote at x = 0. The road isn\'t connected there, so this tilt tells you nothing about the curve at x.</p>';
+  else note.innerHTML = '';
+  // table
+  $('tblX').textContent = fmt(x);
+  const tb = $('tbl').tBodies[0]; tb.innerHTML = '';
+  const hs = [1, 0.5, 0.1, 0.01, 0.001, 0, -0.001, -0.01, -0.1, -0.5, -1];
+  let best = 0, bd = Infinity; hs.forEach((t, k) => { const dd = Math.abs(t - h); if (dd < bd) { bd = dd; best = k; } });
+  hs.forEach((t, k) => {
+    const b = f.dom(x + t) ? f.f(x + t) : NaN;
+    const q = t === 0 ? '0/0' : (isFinite(b) && isFinite(A) ? fmt((b - A) / t, 6) : 'undefined');
+    const tr = tb.insertRow(); if (k === best) tr.className = 'near';
+    [fmt(t), isFinite(b) ? fmt(b, 6) : 'undefined', isFinite(A) ? fmt(A, 6) : 'undefined', q].forEach(c => { tr.insertCell().textContent = c; });
+  });
+  $('xV').textContent = 'x = ' + fmt(x, 2);
+  $('hV').textContent = 'h = ' + fmt(h);
+}
+
+// ---------- problem panel ----------
+function setProblem() {
+  const f = F(), a = S.a;
+  $('prompt').innerHTML = `If ${inlineTex(`f(x) = ${f.ftex}`)}, use the definition of the derivative, ${inlineTex('\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}')}, to find ${inlineTex(`f'(${a})`)}.`;
+  tex($('workGoal'), `f'(${a})`);
+  tex($('parkA'), `x = ${a}`);
+  tex($('eqA'), `\\frac{f(${a}+h)-f(${a})}{h} = \\frac{${f.tex(a + '+h')} - ${f.tex(String(a))}}{h}`, true);
+  tex($('ansLbl'), `f'(${a}) =`);
+  $('simpIn').placeholder = 'your rewritten quotient, still with h in it';
+  ['zeroOut', 'simpOut', 'ansOut', 'simpRead'].forEach(id => { $(id).innerHTML = ''; });
+  $('simpIn').value = ''; $('ansIn').value = '';
+  S.hint = 0; S.step = 0; $('hints').innerHTML = ''; $('steps').innerHTML = '';
+  $('hintBtn').disabled = false; $('stepBtn').disabled = false;
+}
+function note(id, cls, html) { $(id).innerHTML = `<p class="note ${cls}">${html}</p>`; }
+function inlineTex(s) { const sp = document.createElement('span'); tex(sp, s); return sp.outerHTML; }
+
+$('tryZero').onclick = () => {
+  const f = F(), a = S.a, A = f.f(a);
+  note('zeroOut', 'bad', `${inlineTex(`\\frac{${f.tex(a + '+0')} - ${f.tex(String(a))}}{0} = \\frac{${texNum(A)} - ${texNum(A)}}{0} = \\frac{0}{0}`)}<br>
+    0/0 isn't an answer: it means "the top and the bottom both vanish." The h on the bottom has to be <b>cancelled</b> before h = 0 is allowed. That means finding a factor of h hiding in the top.`);
+};
+
+function dq(h) { const f = F(), a = S.a; return (f.f(a + h) - f.f(a)) / h; }
+$('simpIn').oninput = () => {
+  const s = $('simpIn').value.trim(); if (!s) { $('simpRead').innerHTML = ''; return; }
+  try { $('simpRead').innerHTML = 'I read that as ' + inlineTex(toTex(parseExpr(s))); } catch (e) { $('simpRead').textContent = e.message; }
+};
+function checkSimp() {
+  const s = $('simpIn').value.trim(); if (!s) return;
+  let t; try { t = parseExpr(s); } catch (e) { note('simpOut', 'bad', e.message); return; }
+  $('simpIn').oninput();
+  const f = F(), a = S.a, env = h => ({ h, x: a, a });
+  if (!hasVar(t, 'h')) {
+    const v = evalT(t, env(0));
+    note('simpOut', 'info', `That's a single number (${fmt(v)}), with no h left. Here I'm asking for the quotient <i>after</i> cancelling, while it still has h in it, e.g. ${inlineTex(S.key === 'square' ? `${2 * a}+h` : '\\ldots h \\ldots')}. Put the final number in step 3.`);
+    return;
+  }
+  const hs = [0.37, -0.21, 0.83, 0.05, -0.43, 1.3, 0.011].filter(h => f.dom(a + h));
+  for (const h of hs) {
+    const want = dq(h), got = evalT(t, env(h));
+    if (!(Math.abs(got - want) <= 1e-7 * Math.max(1, Math.abs(want)))) {
+      note('simpOut', 'bad', `Not equal yet. At h = ${h} the difference quotient (the bike's tilt) is ${fmt(want, 6)}, but your expression gives ${fmt(got, 6)}. Check a sign or a step of the algebra, and check that I read it the way you meant (shown above; <code>1/2(2+h)</code> means ½·(2+h), so write <code>1/(2(2+h))</code>). (Try parking the bike at x = ${a} with h = ${h} to see the tilt.)`);
+      return;
+    }
+  }
+  const at0 = evalT(t, env(0));
+  if (!isFinite(at0)) {
+    note('simpOut', 'info', `✓ That equals the difference quotient for every h I tried. But at h = 0 it still gives ${isNaN(at0) ? '0/0' : 'division by zero'}: the h on the bottom hasn't cancelled yet. Keep factoring.`);
+    return;
+  }
+  note('simpOut', 'ok', `✓ Equal to the difference quotient for every h I tried, <b>and</b> it survives h = 0. Nice factoring. Now go to step 3 and let h → 0.`);
+}
+$('simpBtn').onclick = checkSimp;
+$('simpIn').onkeydown = e => { if (e.key === 'Enter') checkSimp(); };
+function checkAns() {
+  const s = $('ansIn').value.trim(); if (!s) return;
+  let t; try { t = parseExpr(s); } catch (e) { note('ansOut', 'bad', e.message); return; }
+  if (hasVar(t, 'h')) { note('ansOut', 'bad', 'Your answer still has h in it. Let h → 0: plug in h = 0 now that it is safe.'); return; }
+  const f = F(), a = S.a, got = evalT(t, { x: a, a, h: 0 }), want = f.df(a);
+  if (Math.abs(got - want) <= 1e-9 * Math.max(1, Math.abs(want)))
+    note('ansOut', 'ok', `✓ ${inlineTex(`f'(${a}) = ${texNum(want)}`)}. Park the bike at x = ${a}, shrink it, and turn on the tangent: the tilt heads to exactly this number.`);
+  else note('ansOut', 'bad', `Not quite: you have ${fmt(got, 6)}. Look at the shrinking-bike table with the back wheel at x = ${a}: what is the tilt heading toward?`);
+}
+$('ansBtn').onclick = checkAns;
+$('ansIn').onkeydown = e => { if (e.key === 'Enter') checkAns(); };
+$('hintBtn').onclick = () => {
+  const hs = F().hints; if (S.hint >= hs.length) return;
+  const li = document.createElement('li'); li.textContent = hs[S.hint++]; $('hints').appendChild(li);
+  if (S.hint >= hs.length) $('hintBtn').disabled = true;
+};
+$('stepBtn').onclick = () => {
+  const st = F().steps(S.a); if (S.step >= st.length) return;
+  const [s, why] = st[S.step++];
+  const li = document.createElement('li'); const m = document.createElement('div'); tex(m, s, true);
+  const w = document.createElement('span'); w.className = 'why'; w.textContent = why;
+  li.append(m, w); $('steps').appendChild(li);
+  if (S.step >= st.length) $('stepBtn').disabled = true;
+};
+
+// ---------- controls ----------
+const xR = $('xR'), hR = $('hR');
+function clampH(h) { const [lo, hi] = F().hr; return Math.min(hi, Math.max(lo, h)); }
+function render() { xR.value = S.x; hR.value = S.h; draw(); live(); }
+xR.oninput = () => { S.x = +xR.value; stopAnim(); render(); };
+hR.oninput = () => { let h = +hR.value; if (Math.abs(h) < 0.004) h = 0; S.h = h; stopAnim(); render(); };
+$('parkBtn').onclick = () => { S.x = S.a; render(); };
+$('halveBtn').onclick = () => { stopAnim(); S.h = S.h / 2; render(); };
+$('doubleBtn').onclick = () => { stopAnim(); S.h = clampH(S.h === 0 ? 0.01 : S.h * 2); render(); };
+$('zeroBtn').onclick = () => { stopAnim(); S.h = 0; render(); };
+$('zoomIn').onclick = () => { S.zoom = Math.min(S.zoom * 2, 256); render(); };
+$('zoomOut').onclick = () => { S.zoom = Math.max(S.zoom / 2, 1); render(); };
+['legsChk', 'secChk', 'tanChk'].forEach(id => { $(id).onchange = render; });
+let anim = null;
+function stopAnim() { if (anim) { cancelAnimationFrame(anim); anim = null; $('shrinkBtn').textContent = 'Shrink the bike ▸'; } }
+$('shrinkBtn').onclick = () => {
+  if (anim) { stopAnim(); return; }
+  if (S.h === 0) S.h = F().h0;
+  const h0 = S.h, h1 = Math.sign(h0) * 0.001, T = 3500, t0 = performance.now();
+  $('shrinkBtn').textContent = 'Stop ■';
+  const tick = now => {
+    const p = Math.min(1, (now - t0) / T);
+    S.h = h0 * Math.pow(h1 / h0, p);          // geometric: equal time per halving
+    render();
+    if (p < 1) anim = requestAnimationFrame(tick); else { anim = null; $('shrinkBtn').textContent = 'Shrink the bike ▸'; }
+  };
+  anim = requestAnimationFrame(tick);
+};
+
+function load(key, a) {
+  S.key = FNS[key] ? key : 'recip'; const f = F(); f.key = S.key;
+  S.a = f.as.includes(+a) ? +a : f.a0; S.x = S.a; S.h = f.h0; S.zoom = 1;
+  $('fnSel').value = S.key;
+  $('aSel').innerHTML = f.as.map(v => `<option value="${v}">x = ${v}</option>`).join(''); $('aSel').value = S.a;
+  xR.min = f.xr[0]; xR.max = f.xr[1]; hR.min = f.hr[0]; hR.max = f.hr[1];
+  $('tanChk').checked = false;
+  history.replaceState(null, '', `#f=${S.key}&a=${S.a}`);
+  setProblem(); render();
+}
+$('fnSel').innerHTML = Object.entries(FNS).map(([k, f]) => `<option value="${k}">${f.label}</option>`).join('');
+$('fnSel').onchange = () => load($('fnSel').value);
+$('aSel').onchange = () => load(S.key, $('aSel').value);
+
+function boot() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  load(p.get('f') || 'recip', p.get('a'));
+}
+window.addEventListener('hashchange', boot);
+// KaTeX is deferred; render once it is ready (and fall back to plain text if the CDN is unreachable).
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+</script>
+</body>
+</html>

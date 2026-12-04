@@ -1,0 +1,54 @@
+# Derivative Dojo (ride the secant)
+
+An in-browser practice page for the limit definition of the derivative.
+A bike rides along the graph of f: the **back wheel is at x**, the **front
+wheel at x + h**, and the bike's frame *is* the secant segment, so its tilt is
+the difference quotient [f(x+h) − f(x)] / h.
+
+## The page
+
+- **Graph + bike.** Sliders for x (back wheel) and h (wheelbase, can be
+  negative). Buttons: park the back wheel at the problem's point, h ÷ 2,
+  h × 2, *Shrink the bike* (h slides geometrically to 0.001), *Set h = 0*
+  (the bike collapses: 0/0), and zoom in/out on the back wheel. Toggles for
+  the rise/run legs, the extended secant, and the tangent (the answer, off by
+  default).
+- **The bike's tilt, right now.** The full difference quotient, general and
+  with the current x and h plugged in, down to the number.
+- **Shrinking-bike table.** h = ±1, ±0.5, ±0.1, ±0.01, ±0.001 and 0 at the
+  current x; the row nearest the current h is highlighted.
+- **Now do it by hand** (the problem f'(a)):
+  1. *Plug in h = 0* shows the 0/0 and says why the h must cancel first.
+  2. *Rewrite it so the h cancels.* The student types their simplified
+     quotient (still in h). The page parses it (no `eval`), shows how it read
+     it, and checks it numerically against the difference quotient at several
+     h. Three outcomes: not equal (with the h where it fails), equal but still
+     0/0 at h = 0 ("keep factoring"), or equal and defined at h = 0.
+  3. *Let h → 0.* Checks the final number.
+  - *Factoring hints* (one at a time), then *the worked solution* one line at
+    a time with a reason under each line.
+
+## Functions
+
+| key | f | method | points a |
+| --- | --- | --- | --- |
+| `recip` | 1/x | common denominator | 2, 1, 3, 4 |
+| `square` | x² | expand, factor h | 3, 1, 2, −1 |
+| `sqrt` | √x | multiply by the conjugate | 4, 1, 9 |
+| `cube` | x³ | expand, factor h | 1, 2, −1 |
+
+Link to a problem: `…/#f=recip&a=2`. To add a function, add an entry to
+`FNS` in `index.html` (f, df, domain, view, slider ranges, `tex`, hints,
+worked `steps(a)`).
+
+## Running and deploying
+
+Static page: `index.html` only. Math is rendered with KaTeX from jsDelivr
+(falls back to plain text if the CDN is unreachable). Locally:
+`python3 -m http.server 8724` in this folder (also `derivative-dojo` in
+profjeff's `.claude/launch.json`).
+
+## Not done yet
+
+- Submit link / step log / grader like the KS Dojo.
+- A graph of the difference quotient against h, showing the hole at h = 0.
