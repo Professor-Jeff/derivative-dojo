@@ -5,6 +5,8 @@ A bike rides along the graph of f: the **back wheel is at x**, the **front
 wheel at x + h**, and the bike's frame *is* the secant segment, so its tilt is
 the difference quotient [f(x+h) − f(x)] / h.
 
+**Live:** https://professor-jeff.github.io/derivative-dojo/ (e.g. `#f=recip&a=2`)
+
 ## The page
 
 - **Graph + bike.** Sliders for x (back wheel) and h (wheelbase, can be
@@ -47,6 +49,9 @@ Static page: `index.html` only. Math is rendered with KaTeX from jsDelivr
 (falls back to plain text if the CDN is unreachable). Locally:
 `python3 -m http.server 8724` in this folder (also `derivative-dojo` in
 profjeff's `.claude/launch.json`).
+
+Deploy: commit and push to `main` (public repo `Professor-Jeff/derivative-dojo`,
+Pages from main, /); GitHub Pages redeploys within about a minute.
 
 ## Not done yet
 
