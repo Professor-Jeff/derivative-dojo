@@ -51,11 +51,19 @@
   .frame2 { stroke: var(--bike); stroke-width: 3; stroke-linecap: round; fill: none; }
   .warn { fill: var(--bad); font-size: 14px; font-weight: 700; }
 
-  .ctl { display: grid; grid-template-columns: 9.5rem 1fr 6.5rem; gap: .35rem .6rem; align-items: center; margin-top: .6rem; }
-  .ctl input[type=range] { width: 100%; }
-  .ctl .val { font-family: ui-monospace, Menlo, monospace; font-size: .95rem; text-align: right; }
+  .ctl { display: flex; flex-direction: column; gap: .7rem; margin-top: .6rem; }
+  .sl .top { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+  .sl input[type=range] { width: 100%; margin: .2rem 0 0; }
+  .ctl .val { font-family: ui-monospace, Menlo, monospace; font-size: .95rem; }
+  .ctl .val .sub { font-size: .82rem; color: var(--muted); margin-left: .4rem; }
   .ctl .name { font-size: .92rem; }
   .ctl .name b { font-family: Georgia, serif; font-style: italic; }
+  .ends { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); position: relative; padding: 0 2px; font-family: ui-monospace, Menlo, monospace; }
+  .ends.dir { font-family: inherit; font-size: .78rem; }
+  .ends .zero, .ends .mid { position: absolute; left: 50%; transform: translateX(-50%); color: var(--ink); font-weight: 700; }
+  .ends .mid { font-weight: 400; color: var(--muted); }
+  .ends .zero::before { content: ''; display: block; width: 2px; height: 7px; background: #57606a; margin: -3px auto 1px; }
+  @media (max-width: 560px) { .ends .mid { display: none; } }
   .btns { display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; margin-top: .55rem; }
   .btns .sp { flex: 1; }
   .small { font-size: .85rem; color: var(--muted); }
@@ -107,12 +115,18 @@
     <div class="card">
       <svg id="plot" viewBox="0 0 760 480" role="img" aria-label="Graph of the function with a bike whose back wheel is at x and front wheel at x plus h"></svg>
       <div class="ctl">
-        <span class="name">Back wheel <b>x</b></span>
-        <input type="range" id="xR" step="0.01" aria-label="back wheel position x">
-        <span class="val" id="xV"></span>
-        <span class="name">Horizontal gap <b>h</b></span>
-        <input type="range" id="hR" step="any" aria-label="horizontal gap h between the wheels">
-        <span class="val" id="hV"></span>
+        <div class="sl">
+          <div class="top"><span class="name">Back wheel <b>x</b></span><span class="val" id="xV"></span></div>
+          <input type="range" id="xR" step="0.01" aria-label="back wheel position x">
+          <div class="ends"><span id="xMin"></span><span id="xMax"></span></div>
+        </div>
+        <div class="sl">
+          <div class="top"><span class="name">Horizontal gap <b>h</b> <span class="small">(front wheel at <i>x + h</i>)</span></span><span class="val"><span id="hV"></span> <span class="sub" id="xhV"></span></span></div>
+          <input type="range" id="hR" step="any" list="hTicks" aria-label="horizontal gap h between the wheels">
+          <datalist id="hTicks"><option value="0"></option></datalist>
+          <div class="ends"><span id="hMin"></span><span class="zero">0</span><span id="hMax"></span></div>
+          <div class="ends dir"><span>◂ front wheel behind <i>x</i></span><span class="mid">wheels together</span><span>front wheel ahead of <i>x</i> ▸</span></div>
+        </div>
       </div>
       <div class="btns">
         <button id="parkBtn">Park back wheel at <span id="parkA"></span></button>
@@ -203,7 +217,7 @@ const FNS = {
   recip: {
     label: 'f(x) = 1/x', tex: a => `\\frac{1}{${a}}`, ftex: '\\frac{1}{x}', dtex: '-\\frac{1}{x^2}',
     f: x => 1 / x, df: x => -1 / (x * x), dom: x => x !== 0,
-    view: [0, 6, -0.6, 4.2], xr: [0.25, 5.5], hr: [-1.5, 3], as: [2, 1, 3, 4], a0: 2, h0: 1.5,
+    view: [0, 6, -0.6, 4.2], xr: [0.25, 5.5], hr: [-2, 2], as: [2, 1, 3, 4], a0: 2, h0: 1.5,
     hints: [
       'Plug in h = 0 first and you get 0/0. That means a factor of h is hiding in the top, ready to cancel the h on the bottom. Your job is to dig it out.',
       'The top is a difference of two fractions, 1/(a+h) − 1/a. Give them a common denominator: a(a+h).',
@@ -240,7 +254,7 @@ const FNS = {
   sqrt: {
     label: 'f(x) = √x', tex: a => `\\sqrt{${a}}`, ftex: '\\sqrt{x}', dtex: '\\frac{1}{2\\sqrt{x}}',
     f: x => Math.sqrt(x), df: x => 0.5 / Math.sqrt(x), dom: x => x >= 0,
-    view: [-0.3, 9.5, -0.6, 3.6], xr: [0, 9], hr: [-2, 4], as: [4, 1, 9], a0: 4, h0: 3,
+    view: [-0.3, 9.5, -0.6, 3.6], xr: [0, 9], hr: [-3, 3], as: [4, 1, 9], a0: 4, h0: 3,
     hints: [
       'Plug in h = 0 and you get 0/0. But square roots don\'t expand, so you can\'t just multiply out.',
       'Multiply the top and the bottom by the conjugate, √(a+h) + √a. (That\'s multiplying by 1.)',
@@ -536,6 +550,7 @@ function live() {
   });
   $('xV').textContent = 'x = ' + fmt(x, 2);
   $('hV').textContent = 'h = ' + fmt(h);
+  $('xhV').textContent = 'x + h = ' + fmt(x + h, 3);
 }
 
 // ---------- problem panel ----------
@@ -653,6 +668,8 @@ function load(key, a) {
   $('fnSel').value = S.key;
   $('aSel').innerHTML = f.as.map(v => `<option value="${v}">x = ${v}</option>`).join(''); $('aSel').value = S.a;
   xR.min = f.xr[0]; xR.max = f.xr[1]; hR.min = f.hr[0]; hR.max = f.hr[1];
+  $('xMin').textContent = fmt(f.xr[0]); $('xMax').textContent = fmt(f.xr[1]);
+  $('hMin').textContent = fmt(f.hr[0]); $('hMax').textContent = fmt(f.hr[1]);
   $('tanChk').checked = false;
   history.replaceState(null, '', `#f=${S.key}&a=${S.a}`);
   setProblem(); render();
