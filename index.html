@@ -90,6 +90,8 @@
   .slot.armed { border-color: var(--bike); }
   .slot.filled { border-style: solid; border-color: var(--ok); background: #effaf1; cursor: default; }
   .slot.bounce, .tile.bounce { animation: shake .35s; border-color: var(--bad); }
+  .tiles + .dqbox { margin-top: 1rem; }
+  .tilelbl { text-align: center; font-size: .82rem; font-weight: 600; color: var(--bike); letter-spacing: .02em; margin: .5rem 0 -.15rem; }
   .tiles { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: .5rem 0; }
   .tile { min-width: 3.4rem; min-height: 2.3rem; padding: .2rem .6rem; border: 2px solid #57606a; border-radius: 8px; background: #fff; box-shadow: 0 2px 0 #b6bec8; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
   .tile[aria-pressed=true] { background: #fff7ed; border-color: var(--bike); box-shadow: 0 0 0 3px #fed7aa; color: var(--ink); }
@@ -190,9 +192,10 @@
 
       <div class="task" id="feedTask">
         <h3>1. Feed the function: which wheel goes where?</h3>
-        <p>The definition needs <i>f</i> at the front wheel and <i>f</i> at the back wheel. Drag each position into its f(&nbsp;), or click a tile and then click a box.</p>
-        <div class="dqbox"><div class="frac"><div class="num"><i>f</i>(<span class="slot" data-slot="front" data-g="A" tabindex="0" role="button" aria-label="first f, empty box"></span>)&nbsp;−&nbsp;<i>f</i>(<span class="slot" data-slot="back" data-g="A" tabindex="0" role="button" aria-label="second f, empty box"></span>)</div><div class="den">h</div></div></div>
+        <p>The definition needs <i>f</i> at the front wheel and <i>f</i> at the back wheel. Drag each position from the tiles into its f(&nbsp;), or click a tile and then click a box.</p>
+        <div class="tilelbl">Feed <i>f</i>: drag a tile down into a box <span aria-hidden="true">↓</span></div>
         <div class="tiles" id="tilesA"></div>
+        <div class="dqbox"><div class="frac"><div class="num"><i>f</i>(<span class="slot" data-slot="front" data-g="A" tabindex="0" role="button" aria-label="first f, empty box"></span>)&nbsp;−&nbsp;<i>f</i>(<span class="slot" data-slot="back" data-g="A" tabindex="0" role="button" aria-label="second f, empty box"></span>)</div><div class="den">h</div></div></div>
         <div id="feedAOut"></div>
         <div id="feedB" hidden>
           <div class="machine">
@@ -200,8 +203,9 @@
             <div class="emopick" id="emoPick" role="radiogroup" aria-label="Pick your placeholder symbol"><span class="small">Pick your symbol:</span></div>
             Think of <i>f</i> as a machine and <span class="emo">🙂</span> as <b>whatever you feed it</b>. Whatever goes in the parentheses replaces <b>every</b> <span class="emo">🙂</span>, all of it at once, as one block.
           </div>
-          <div class="dqbox" style="align-items:center;gap:.5rem"><span id="lhsB"></span><span class="slot wide" data-slot="fed" data-g="B" tabindex="0" role="button" aria-label="value of f at the front wheel, empty box"></span></div>
+          <div class="tilelbl">Feed <i>f</i>: drag the right answer down into the box <span aria-hidden="true">↓</span></div>
           <div class="tiles" id="tilesB"></div>
+          <div class="dqbox" style="align-items:center;gap:.5rem"><span id="lhsB"></span><span class="slot wide" data-slot="fed" data-g="B" tabindex="0" role="button" aria-label="value of f at the front wheel, empty box"></span></div>
           <div id="feedBOut"></div>
         </div>
       </div>
@@ -660,6 +664,7 @@ function bounce(el) { el.classList.remove('bounce'); void el.offsetWidth; el.cla
 function makeTile(box, html, val, group) {
   const b = document.createElement('button'); b.className = 'tile'; b.innerHTML = html; b.dataset.v = val; b.dataset.g = group;
   b.setAttribute('aria-pressed', 'false'); box.appendChild(b);
+  b.title = group === 'A' ? 'Drag me into an f( ) box below (or click me, then click a box)' : 'Drag me into the box below (or click me, then click the box)';
   const ghost = $('ghost');
   b.addEventListener('pointerdown', e => {
     if (b.disabled || e.button > 0) return;
@@ -688,7 +693,7 @@ function dropOn(tile, slot) {
   const r = FEED.check[slot.dataset.slot](tile.dataset.v);
   if (selTile) selectTile(selTile);
   if (!r.ok) { bounce(tile); bounce(slot); note(r.out, 'bad', emo(r.msg)); return; }
-  slot.innerHTML = tile.innerHTML; slot.classList.remove('bounce'); slot.classList.add('filled'); slot.removeAttribute('tabindex');
+  slot.innerHTML = tile.innerHTML; slot.classList.remove('bounce'); slot.classList.add('filled'); slot.removeAttribute('title'); slot.removeAttribute('tabindex');
   slot.setAttribute('aria-label', slot.getAttribute('aria-label').replace('empty box', 'filled with ' + tile.textContent));
   r.done();
 }
@@ -701,7 +706,7 @@ document.querySelectorAll('.slot').forEach(s => {
 function buildFeed() {
   const f = F(), a = S.a, front = `${a}+h`;
   selTile = null;
-  document.querySelectorAll('.slot').forEach(s => { s.className = 'slot' + (s.dataset.g === 'B' ? ' wide' : ''); s.innerHTML = ''; s.tabIndex = 0; s.setAttribute('aria-label', s.getAttribute('aria-label').replace(/filled with .*/, 'empty box')); });
+  document.querySelectorAll('.slot').forEach(s => { s.className = 'slot' + (s.dataset.g === 'B' ? ' wide' : ''); s.innerHTML = ''; s.tabIndex = 0; s.title = 'Drop a tile here'; s.setAttribute('aria-label', s.getAttribute('aria-label').replace(/filled with .*/, 'empty box')); });
   ['feedAOut', 'feedBOut'].forEach(id => { $(id).innerHTML = ''; });
   $('feedB').hidden = true;
   // A: which wheel goes where
