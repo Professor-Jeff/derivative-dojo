@@ -106,6 +106,12 @@
   #plot .hgap { stroke: #0f766e; stroke-width: 6; stroke-linecap: round; opacity: .55; }
   #plot .hlbl { font-size: 13px; font-weight: 700; fill: #0f766e; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
   #plot .leglbl { paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+  .slot.emoslot { min-width: 3.2rem; min-height: 3rem; font-size: 1.7rem; }
+  .slot.emoslot.fed { border-style: solid; border-color: #eab308; background: #fde68a; }
+  .fpar { font-family: KaTeX_Main, Georgia, serif; font-size: 1.5rem; }
+  .fpar i { font-family: KaTeX_Math, Georgia, serif; }
+  #ruleOut { font-size: 1.2rem; }
+  #tilesE .tile { font-size: 1.5rem; padding: .15rem .45rem; }
   .tilelbl { text-align: center; font-size: .82rem; font-weight: 600; color: var(--bike); letter-spacing: .02em; margin: .5rem 0 -.15rem; }
   .tiles { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: .5rem 0; }
   .tile { min-width: 3.4rem; min-height: 2.3rem; padding: .2rem .6rem; border: 2px solid #57606a; border-radius: 8px; background: #fff; box-shadow: 0 2px 0 #b6bec8; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -115,9 +121,6 @@
   #ghost .tile { box-shadow: 0 6px 16px rgba(0,0,0,.25); background: #fff7ed; }
   @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
   .machine { margin: .45rem 0; padding: .5rem .6rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; font-size: .93rem; line-height: 1.45; }
-  .emopick { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; justify-content: center; margin: 0 0 .45rem; }
-  .emopick button { font-size: 1.25rem; line-height: 1; padding: .2rem .35rem; border-radius: 8px; background: #fff; }
-  .emopick button[aria-checked=true] { border-color: var(--bike); box-shadow: 0 0 0 3px #fed7aa; background: #fff7ed; }
   .machine .rule { font-size: 1.15rem; text-align: center; margin: .2rem 0 .35rem; }
   .subst .row { margin: .3rem 0; overflow-x: auto; overflow-y: hidden; }
 
@@ -205,17 +208,22 @@
     <div class="card" id="work">
       <h2>Now do it by hand: find <span id="workGoal"></span></h2>
 
-      <div class="task" id="feedTask">
-        <h3>1. Find the wheels</h3>
+      <div class="task" id="machTask">
+        <h3>1. Meet the machine</h3>
+        <p><i>f</i> is a machine: whatever you put in the parentheses gets fed in. Pick a symbol and drag it into the machine.</p>
+        <div class="tilelbl">Drag a symbol into f(&nbsp;) <span aria-hidden="true">↓</span></div>
+        <div class="tiles" id="tilesE"></div>
+        <div class="dqbox mach" style="align-items:center;gap:.15rem"><span class="fpar"><i>f</i>(</span><span class="slot emoslot" data-slot="emo" data-g="E" tabindex="0" role="button" aria-label="the machine's input, empty box"></span><span class="fpar">)&nbsp;=&nbsp;</span><span id="ruleOut"></span></div>
+        <div id="machOut"></div>
+      </div>
+
+      <div class="task" id="feedTask" hidden>
+        <h3>2. Find the wheels</h3>
         <p>Which wheel of the bike sits at <i>x</i>, and which at <i>x + h</i>? Drag a wheel off the bike on the graph into each row, or use the wheel tiles.</p>
         <div class="tilelbl">Drag a wheel off the bike, or one of these <span aria-hidden="true">↓</span></div>
         <div class="tiles" id="tilesW"></div>
         <div id="feedH" hidden>
-          <div class="machine">
-            <div class="rule" id="ruleB"></div>
-            <div class="emopick" id="emoPick" role="radiogroup" aria-label="Pick your placeholder symbol"><span class="small">Pick your symbol:</span></div>
-            How high is each wheel? Its height is <i>f</i> of where it sits. Think of <i>f</i> as a machine and <span class="emo">🙂</span> as <b>whatever you feed it</b>. Whatever goes in the parentheses replaces <b>every</b> <span class="emo">🙂</span>, all of it at once, as one block.
-          </div>
+          <div class="machine">How high is each wheel? Its height is <i>f</i> of where it sits, so feed the machine: <span id="ruleB"></span>, with the wheel's spot as the <span class="emo">🙂</span>.</div>
           <div class="tilelbl">Feed <i>f</i>: drag each wheel's height into its row <span aria-hidden="true">↓</span></div>
           <div class="tiles" id="tilesH"></div>
         </div>
@@ -229,7 +237,7 @@
       </div>
 
       <div class="task" id="riseTask" hidden>
-        <h3>2. Rise over run: the bike's tilt</h3>
+        <h3>3. Rise over run: the bike's tilt</h3>
         <p>The tilt is rise ÷ run. <b>Rise</b>: how much higher the front wheel is than the back wheel. <b>Run</b>: how far apart the wheels are along the road.</p>
         <div class="tilelbl">Drag into the boxes <span aria-hidden="true">↓</span></div>
         <div class="tiles" id="tilesR"></div>
@@ -242,7 +250,7 @@
       </div>
 
       <div class="task" id="plugTask" hidden>
-        <h3>3. Now the problem's point: <span id="plugHead"></span></h3>
+        <h3>4. Now the problem's point: <span id="plugHead"></span></h3>
         <p>Feed the problem's point into the tilt you just built. Every <i>x</i> becomes <span id="plugA"></span>; <i>h</i> stays <i>h</i>.</p>
         <div class="tilelbl">Drag the right one into the box <span aria-hidden="true">↓</span></div>
         <div class="tiles" id="tilesP"></div>
@@ -251,14 +259,14 @@
       </div>
 
       <div class="task">
-        <h3>4. Why can't we just plug in h = 0?</h3>
+        <h3>5. Why can't we just plug in h = 0?</h3>
         <div class="eq" id="eqA"></div>
         <div class="btns"><button id="tryZero">Plug in h = 0</button></div>
         <div id="zeroOut"></div>
       </div>
 
       <div class="task">
-        <h3>5. Rewrite it so the h cancels</h3>
+        <h3>6. Rewrite it so the h cancels</h3>
         <p>Do the algebra on paper. When the h on the bottom has cancelled, type what is left. It can (and should) still have h in it.</p>
         <div class="inrow">
           <input type="text" id="simpIn" placeholder="e.g. -1/(2(2+h))" autocomplete="off" spellcheck="false" aria-label="your simplified difference quotient">
@@ -270,7 +278,7 @@
       </div>
 
       <div class="task">
-        <h3>6. Now let h → 0</h3>
+        <h3>7. Now let h → 0</h3>
         <div class="inrow">
           <span id="ansLbl"></span>
           <input type="text" id="ansIn" placeholder="a number, e.g. -1/4" autocomplete="off" spellcheck="false" aria-label="your value of the derivative">
@@ -605,7 +613,7 @@ function draw() {
     if (!pt || S.placedW[w]) return;
     if (S.selWheel === w) el('circle', { cx: pt[0], cy: pt[1], r: R + 6, class: 'wsel' }, clip);
     const c = el('circle', { cx: pt[0], cy: pt[1], r: R + 5, class: 'hit', 'data-wheel': w }, clip);
-    el('title', {}, c, 'Drag this wheel into a row of step 1 (or click it, then click a row)');
+    el('title', {}, c, 'Drag this wheel into a row of step 2 (or click it, then click a row)');
   });
   if (!okB) el('text', { x: W / 2, y: PAD + 20, class: 'warn', 'text-anchor': 'middle' }, svg, 'The front wheel is off the road: f(x + h) is undefined.');
   else if (!okA) el('text', { x: W / 2, y: PAD + 20, class: 'warn', 'text-anchor': 'middle' }, svg, 'The back wheel is off the road: f(x) is undefined.');
@@ -675,18 +683,18 @@ const EMOJIS = ['🙂', '😺', '🍕', '🚲', '⭐', '🐸', '🍩', '📦'];
 S.emo = (() => { try { const e = localStorage.getItem('dd_emoji'); return EMOJIS.includes(e) ? e : '🙂'; } catch (e) { return '🙂'; } })();
 const SMILE = () => `\\text{${S.emo}}`;
 const emo = t => t.replace(/🙂/g, S.emo);
-function drawRule() { const f = F(); tex($('ruleB'), `f(${BOX(SMILE())}) = ${f.tex(BOX(SMILE()))}`, true); }
+S.fed = false;
+function drawRule() {
+  const f = F(), e = S.fed ? SMILE() : '\\,?\\,';
+  tex($('ruleOut'), '\\displaystyle ' + f.tex(BOX(e)));
+  tex($('ruleB'), `f(${BOX(SMILE())}) = ${f.tex(BOX(SMILE()))}`);
+}
 function setEmoji(e) {
   S.emo = e; try { localStorage.setItem('dd_emoji', e); } catch (x) {}
   document.querySelectorAll('.emo').forEach(sp => { sp.textContent = e; });
-  document.querySelectorAll('#emoPick button').forEach(b => b.setAttribute('aria-checked', String(b.textContent === e)));
   drawRule();
   if (FEED.showH && S.rev.hx && S.rev.hxh) FEED.showH(); else if ($('feedWOut').querySelector('.note.bad')) $('feedWOut').innerHTML = '';
 }
-EMOJIS.forEach(e => {
-  const b = document.createElement('button'); b.textContent = e; b.setAttribute('role', 'radio');
-  b.setAttribute('aria-label', 'use ' + e); b.onclick = () => setEmoji(e); $('emoPick').appendChild(b);
-});
 const BOX = c => `\\colorbox{#fde68a}{$${c}$}`;
 let sel = null, justDragged = false;
 const FEED = {};
@@ -761,10 +769,15 @@ function okRows(out, rows, note1, after) {
 function buildFeed() {
   const f = F(), a = S.a, Fx = f.tex('x'), Fxh = f.tex('x+h');
   sel = null; S.rev = {}; S.placedW = {}; S.wheelsOpen = true; S.selWheel = null; FEED.showH = null;
-  document.querySelectorAll('.slot').forEach(s => { s.classList.remove('filled', 'armed', 'hover', 'bounce'); s.innerHTML = ''; s.tabIndex = 0; s.title = 'Drop a tile here'; s.setAttribute('aria-label', s.dataset.label); });
-  ['feedWOut', 'feedROut', 'feedPOut'].forEach(id => { $(id).innerHTML = ''; });
-  ['feedH', 'hpartX', 'hpartXH', 'riseTask', 'plugTask'].forEach(id => { $(id).hidden = true; });
+  document.querySelectorAll('.slot').forEach(s => { s.classList.remove('filled', 'armed', 'hover', 'bounce', 'fed'); s.innerHTML = ''; s.tabIndex = 0; s.title = 'Drop a tile here'; s.setAttribute('aria-label', s.dataset.label); });
+  ['feedROut', 'feedPOut'].forEach(id => { $(id).innerHTML = ''; });
+  ['feedTask', 'feedH', 'hpartX', 'hpartXH', 'riseTask', 'plugTask'].forEach(id => { $(id).hidden = true; });
+  $('machOut').innerHTML = ''; S.fed = false; S.wheelsOpen = false; $('feedWOut').innerHTML = '';
   setEmoji(S.emo);
+
+  // --- step 1: meet the machine (drag a symbol in; any symbol works, and it can be swapped)
+  const tE = $('tilesE'); tE.innerHTML = '';
+  EMOJIS.forEach(e => makeTile(tE, e, e, 'E', 'Drag me into the machine, f( ) (or click me, then click the box)'));
   tex($('lblHX'), 'f(x) ='); tex($('lblHXH'), 'f(x+h) =');
 
   // --- step 1a: which wheel sits where
@@ -820,6 +833,15 @@ function buildFeed() {
   PC.forEach((c, k) => makeTile(tP, inlineTex('\\displaystyle ' + c.t), String(k), 'P'));
 
   FEED.check = {
+    emo: v => ({ out: 'machOut', ok: true,
+      done: () => {
+        const sl = document.querySelector('.slot[data-slot=emo]');
+        sl.classList.remove('filled'); sl.classList.add('fed'); sl.tabIndex = 0; sl.title = 'Drop another symbol here to swap it';
+        const first = !S.fed; S.fed = true; setEmoji(v);
+        const o = $('machOut');
+        o.innerHTML = `<p class="note ok">✓ The machine took the ${v} and put it in <b>every</b> box on the right. That's all a function does: whatever you feed it replaces every box, all of it at once, as one block. (Drag another symbol in to swap it.)</p>`;
+        if (first) { $('feedTask').hidden = false; S.wheelsOpen = true; draw(); }
+      } }),
     atx: v => ({ out: 'feedWOut', ok: v === 'back', done: wheelDone('back', 'hpartX'),
       msg: 'That\'s the <b>front</b> wheel: it is h further along the road, at x + h. Which wheel sits at x?' }),
     atxh: v => ({ out: 'feedWOut', ok: v === 'front', done: wheelDone('front', 'hpartXH'),
@@ -892,7 +914,7 @@ function checkSimp() {
   const f = F(), a = S.a, env = h => ({ h, x: a, a });
   if (!hasVar(t, 'h')) {
     const v = evalT(t, env(0));
-    note('simpOut', 'info', `That's a single number (${fmt(v)}), with no h left. Here I'm asking for the quotient <i>after</i> cancelling, while it still has h in it, e.g. ${inlineTex(S.key === 'square' ? `${2 * a}+h` : '\\ldots h \\ldots')}. Put the final number in step 6.`);
+    note('simpOut', 'info', `That's a single number (${fmt(v)}), with no h left. Here I'm asking for the quotient <i>after</i> cancelling, while it still has h in it, e.g. ${inlineTex(S.key === 'square' ? `${2 * a}+h` : '\\ldots h \\ldots')}. Put the final number in step 7.`);
     return;
   }
   const hs = [0.37, -0.21, 0.83, 0.05, -0.43, 1.3, 0.011].filter(h => f.dom(a + h));
@@ -908,7 +930,7 @@ function checkSimp() {
     note('simpOut', 'info', `✓ That equals the difference quotient for every h I tried. But at h = 0 it still gives ${isNaN(at0) ? '0/0' : 'division by zero'}: the h on the bottom hasn't cancelled yet. Keep factoring.`);
     return;
   }
-  note('simpOut', 'ok', `✓ Equal to the difference quotient for every h I tried, <b>and</b> it survives h = 0. Nice factoring. Now go to step 6 and let h → 0.`);
+  note('simpOut', 'ok', `✓ Equal to the difference quotient for every h I tried, <b>and</b> it survives h = 0. Nice factoring. Now go to step 7 and let h → 0.`);
 }
 $('simpBtn').onclick = checkSimp;
 $('simpIn').onkeydown = e => { if (e.key === 'Enter') checkSimp(); };

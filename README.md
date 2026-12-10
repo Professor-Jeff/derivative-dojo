@@ -21,31 +21,35 @@ the difference quotient [f(x+h) − f(x)] / h.
   current x; the row nearest the current h is highlighted.
 - **Now do it by hand** (the problem f'(a)):
   Drag and drop throughout, or click a tile then a box (keyboard works too);
-  the tiles sit above the boxes. Wrong drops bounce with a reason. Steps 1–2
-  use x and h; the problem's point comes in at step 3.
-  1. *Find the wheels.* Drag a wheel **off the bike on the graph** (or a wheel
-     tile) into "▢ sits at x" and "▢ sits at x + h". Then the f(🙂) machine
-     appears ("🙂 is whatever you feed it, replaced everywhere, as one block")
-     and the student drags each wheel's height into its row: f(x) and
-     f(x + h), from tiles that include the usual slips (f(x) + h, f(h),
-     f(x) + f(h)); wrong ones get a reason and a check with x = 1, h = 1.
-     Reward on the graph: each height is carried across to the y-axis with a
-     label (f(x) = 1/x, f(x+h) = 1/(x+h)) and the gap between them is marked
-     on the axis. Students can swap 🙂 for 😺 🍕 🚲 ⭐ 🐸 🍩 📦 (remembered in
-     localStorage `dd_emoji`).
-  2. *Rise over run.* Drag into ▢ − ▢ over ▢: front height − back height over
+  the tiles sit above the boxes. Wrong drops bounce with a reason. Steps 2–3
+  use x and h; the problem's point comes in at step 4.
+  1. *Meet the machine.* The student drags a symbol (🙂 😺 🍕 🚲 ⭐ 🐸 🍩 📦)
+     into f(▢); the rule f(?) = 1/? fills every box with it ("whatever you
+     feed it replaces every box, all of it at once, as one block"). Dragging
+     another symbol in swaps it. This primes the dragging used next and
+     unlocks step 2. The choice is remembered in localStorage (`dd_emoji`)
+     and used in the rule, the reminders and the feedback.
+  2. *Find the wheels.* Drag a wheel **off the bike on the graph** (or a wheel
+     tile) into "▢ sits at x" and "▢ sits at x + h". Then a one-line
+     reminder of the machine appears and the student drags each wheel's
+     height into its row: f(x) and f(x + h), from tiles that include the
+     usual slips (f(x) + h, f(h), f(x) + f(h)); wrong ones get a reason and a
+     check with x = 1, h = 1. Reward on the graph: each height is carried
+     across to the y-axis with a label (f(x) = 1/x, f(x+h) = 1/(x+h)) and the
+     gap between them is marked on the axis.
+  3. *Rise over run.* Drag into ▢ − ▢ over ▢: front height − back height over
      h. Back − front is refused (the sign flips); x, x + h are refused as
      rise or run with why. Reward: the graph's legs read "rise = f(x+h) − f(x)"
      and "run = h".
-  3. *Plug in x = a.* Pick the quotient with every x replaced by a (slips: only
+  4. *Plug in x = a.* Pick the quotient with every x replaced by a (slips: only
      the front x replaced, x + h → a, h replaced too). The bike parks at x = a.
-  4. *Plug in h = 0* shows the 0/0 and says why the h must cancel first.
-  5. *Rewrite it so the h cancels.* The student types their simplified
+  5. *Plug in h = 0* shows the 0/0 and says why the h must cancel first.
+  6. *Rewrite it so the h cancels.* The student types their simplified
      quotient (still in h). The page parses it (no `eval`), shows how it read
      it, and checks it numerically against the difference quotient at several
      h. Three outcomes: not equal (with the h where it fails), equal but still
      0/0 at h = 0 ("keep factoring"), or equal and defined at h = 0.
-  6. *Let h → 0.* Checks the final number.
+  7. *Let h → 0.* Checks the final number.
   - *Factoring hints* (one at a time), then *the worked solution* one line at
     a time with a reason under each line. In the cancel step the h's are
     struck through (`\cancel`, red slash).
