@@ -23,12 +23,16 @@ the difference quotient [f(x+h) − f(x)] / h.
   Drag and drop throughout, or click a tile then a box (keyboard works too);
   the tiles sit above the boxes. Wrong drops bounce with a reason. Steps 2–3
   use x and h; the problem's point comes in at step 4.
-  1. *Meet the machine.* The student drags a symbol (🙂 😺 🍕 🚲 ⭐ 🐸 🍩 📦)
-     into f(▢); the rule f(?) = 1/? fills every box with it ("whatever you
-     feed it replaces every box, all of it at once, as one block"). Dragging
-     another symbol in swaps it. This primes the dragging used next and
-     unlocks step 2. The choice is remembered in localStorage (`dd_emoji`)
-     and used in the rule, the reminders and the feedback.
+  1. *Meet the machine.* The student drags something into f(▢): an emoji
+     (🙂 🍕 🐸 📦 🚲), a number (3 and −2; 4 and 9 for √x) or x. The rule
+     f(?) = 1/? fills every box with it ("whatever you feed it replaces every
+     box, all of it at once, as one block"); a number also shows the output
+     (f(−2) = −1/2, f(3) = 27, f(3) ≈ 1.7321 when rounded), and x gives back
+     the original formula. Dragging another one in swaps it, so students see
+     the same rule work for symbols, numbers and x. This primes the dragging
+     used next and unlocks step 2. The last emoji fed is the placeholder in
+     the later reminders and feedback (remembered in localStorage
+     `dd_emoji`); numbers and x don't replace it.
   2. *Find the wheels.* Drag a wheel **off the bike on the graph** (or a wheel
      tile) into "▢ sits at x" and "▢ sits at x + h". Then a one-line
      reminder of the machine appears and the student drags each wheel's

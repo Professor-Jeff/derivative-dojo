@@ -210,8 +210,8 @@
 
       <div class="task" id="machTask">
         <h3>1. Meet the machine</h3>
-        <p><i>f</i> is a machine: whatever you put in the parentheses gets fed in. Pick a symbol and drag it into the machine.</p>
-        <div class="tilelbl">Drag a symbol into f(&nbsp;) <span aria-hidden="true">↓</span></div>
+        <p><i>f</i> is a machine: whatever you put in the parentheses gets fed in. Drag something into the machine: a symbol, a number, or <i>x</i>. Try a few.</p>
+        <div class="tilelbl">Drag one into f(&nbsp;) <span aria-hidden="true">↓</span></div>
         <div class="tiles" id="tilesE"></div>
         <div class="dqbox mach" style="align-items:center;gap:.15rem"><span class="fpar"><i>f</i>(</span><span class="slot emoslot" data-slot="emo" data-g="E" tabindex="0" role="button" aria-label="the machine's input, empty box"></span><span class="fpar">)&nbsp;=&nbsp;</span><span id="ruleOut"></span></div>
         <div id="machOut"></div>
@@ -679,14 +679,22 @@ function live() {
 }
 
 // ---------- feed the function (drag and drop) ----------
-const EMOJIS = ['🙂', '😺', '🍕', '🚲', '⭐', '🐸', '🍩', '📦'];
+const EMOJIS = ['🙂', '🍕', '🚲', '🐸', '📦'];   // placeholders; the machine also takes numbers and x
 S.emo = (() => { try { const e = localStorage.getItem('dd_emoji'); return EMOJIS.includes(e) ? e : '🙂'; } catch (e) { return '🙂'; } })();
 const SMILE = () => `\\text{${S.emo}}`;
 const emo = t => t.replace(/🙂/g, S.emo);
-S.fed = false;
+S.fed = false; S.fedVal = null;
+const fedKind = v => (EMOJIS.includes(v) ? 'emoji' : v === 'x' ? 'x' : 'num');
+const machNums = () => (S.key === 'sqrt' ? ['4', '9'] : ['3', '-2']);
 function drawRule() {
-  const f = F(), e = S.fed ? SMILE() : '\\,?\\,';
-  tex($('ruleOut'), '\\displaystyle ' + f.tex(BOX(e)));
+  const f = F(), v = S.fedVal, k = v && fedKind(v);
+  const e = !S.fed ? '\\,?\\,' : k === 'emoji' ? SMILE() : v;
+  let out = f.tex(BOX(e));
+  if (k === 'num') {   // exact where we can (1/3 stays a fraction), ≈ only when rounded
+    const y = f.f(+v);
+    out += S.key === 'recip' ? ' = ' + fracTex(1, +v) : Number.isInteger(y) ? ' = ' + y : ' \\approx ' + texNum(y);
+  }
+  tex($('ruleOut'), '\\displaystyle ' + out);
   tex($('ruleB'), `f(${BOX(SMILE())}) = ${f.tex(BOX(SMILE()))}`);
 }
 function setEmoji(e) {
@@ -777,7 +785,9 @@ function buildFeed() {
 
   // --- step 1: meet the machine (drag a symbol in; any symbol works, and it can be swapped)
   const tE = $('tilesE'); tE.innerHTML = '';
-  EMOJIS.forEach(e => makeTile(tE, e, e, 'E', 'Drag me into the machine, f( ) (or click me, then click the box)'));
+  const [n1, n2] = machNums();
+  ['🙂', n1, '🍕', 'x', '🐸', n2, '📦', '🚲'].forEach(e => makeTile(tE, EMOJIS.includes(e) ? e : inlineTex(e), e, 'E', 'Drag me into the machine, f( ) (or click me, then click the box)'));
+  S.fedVal = null;
   tex($('lblHX'), 'f(x) ='); tex($('lblHXH'), 'f(x+h) =');
 
   // --- step 1a: which wheel sits where
@@ -837,9 +847,12 @@ function buildFeed() {
       done: () => {
         const sl = document.querySelector('.slot[data-slot=emo]');
         sl.classList.remove('filled'); sl.classList.add('fed'); sl.tabIndex = 0; sl.title = 'Drop another symbol here to swap it';
-        const first = !S.fed; S.fed = true; setEmoji(v);
+        const first = !S.fed, k = fedKind(v), f = F(); S.fed = true; S.fedVal = v;
+        if (k === 'emoji') setEmoji(v); else drawRule();
+        const shown = k === 'emoji' ? `the ${v}` : inlineTex(v);
+        const more = { emoji: 'Now try a number, or x.', num: 'A number goes in exactly like a symbol does, and out comes a number: the height of the curve above ' + inlineTex(v) + '.', x: 'That\'s the formula you started with: x is just one more thing you can feed in. Soon you\'ll feed it x + h.' }[k];
         const o = $('machOut');
-        o.innerHTML = `<p class="note ok">✓ The machine took the ${v} and put it in <b>every</b> box on the right. That's all a function does: whatever you feed it replaces every box, all of it at once, as one block. (Drag another symbol in to swap it.)</p>`;
+        o.innerHTML = `<p class="note ok">✓ The machine took ${shown} and put it in <b>every</b> box on the right. That's all a function does: whatever you feed it replaces every box, all of it at once, as one block. ${more} (Drag another one in to swap it.)</p>`;
         if (first) { $('feedTask').hidden = false; S.wheelsOpen = true; draw(); }
       } }),
     atx: v => ({ out: 'feedWOut', ok: v === 'back', done: wheelDone('back', 'hpartX'),
