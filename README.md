@@ -29,7 +29,9 @@ the difference quotient [f(x+h) − f(x)] / h.
      drags the value of f(a + h) from the right answer and the usual slips
      (1/a + h, 1/a + 1/h; a² + h², a + h²; √a + √h; …). A wrong pick shows why
      and a check with h = 1. Then the page shows both substitutions with the
-     fed block highlighted.
+     fed block highlighted. Students can swap 🙂 for another symbol
+     (😺 🍕 🚲 ⭐ 🐸 🍩 📦); the choice is remembered in localStorage
+     (`dd_emoji`) and used in the rule, the explanation and the feedback.
   2. *Plug in h = 0* shows the 0/0 and says why the h must cancel first.
   3. *Rewrite it so the h cancels.* The student types their simplified
      quotient (still in h). The page parses it (no `eval`), shows how it read
@@ -38,7 +40,11 @@ the difference quotient [f(x+h) − f(x)] / h.
      0/0 at h = 0 ("keep factoring"), or equal and defined at h = 0.
   4. *Let h → 0.* Checks the final number.
   - *Factoring hints* (one at a time), then *the worked solution* one line at
-    a time with a reason under each line.
+    a time with a reason under each line. In the cancel step the h's are
+    struck through (`\cancel`, red slash).
+- **Every h is purple** in all rendered math (and on the graph's run label and
+  the h slider), so students can follow it to where it cancels. `colorH()` in
+  `tex()` does this; it skips command names and `\text{…}`.
 
 ## Functions
 

@@ -98,6 +98,9 @@
   #ghost .tile { box-shadow: 0 6px 16px rgba(0,0,0,.25); background: #fff7ed; }
   @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
   .machine { margin: .45rem 0; padding: .5rem .6rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; font-size: .93rem; line-height: 1.45; }
+  .emopick { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; justify-content: center; margin: 0 0 .45rem; }
+  .emopick button { font-size: 1.25rem; line-height: 1; padding: .2rem .35rem; border-radius: 8px; background: #fff; }
+  .emopick button[aria-checked=true] { border-color: var(--bike); box-shadow: 0 0 0 3px #fed7aa; background: #fff7ed; }
   .machine .rule { font-size: 1.15rem; text-align: center; margin: .2rem 0 .35rem; }
   .subst .row { margin: .3rem 0; overflow-x: auto; overflow-y: hidden; }
 
@@ -143,7 +146,7 @@
           <div class="ends"><span id="xMin"></span><span id="xMax"></span></div>
         </div>
         <div class="sl">
-          <div class="top"><span class="name">Horizontal gap <b>h</b> <span class="small">(front wheel at <i>x + h</i>)</span></span><span class="val"><span id="hV"></span> <span class="sub" id="xhV"></span></span></div>
+          <div class="top"><span class="name">Horizontal gap <b style="color:#7c3aed">h</b> <span class="small">(front wheel at <i>x + h</i>)</span></span><span class="val"><span id="hV"></span> <span class="sub" id="xhV"></span></span></div>
           <input type="range" id="hR" step="any" list="hTicks" aria-label="horizontal gap h between the wheels">
           <datalist id="hTicks"><option value="0"></option></datalist>
           <div class="ends"><span id="hMin"></span><span class="zero">0</span><span id="hMax"></span></div>
@@ -194,7 +197,8 @@
         <div id="feedB" hidden>
           <div class="machine">
             <div class="rule" id="ruleB"></div>
-            Think of <i>f</i> as a machine and 🙂 as <b>whatever you feed it</b>. Whatever goes in the parentheses replaces <b>every</b> 🙂, all of it at once, as one block.
+            <div class="emopick" id="emoPick" role="radiogroup" aria-label="Pick your placeholder symbol"><span class="small">Pick your symbol:</span></div>
+            Think of <i>f</i> as a machine and <span class="emo">🙂</span> as <b>whatever you feed it</b>. Whatever goes in the parentheses replaces <b>every</b> <span class="emo">🙂</span>, all of it at once, as one block.
           </div>
           <div class="dqbox" style="align-items:center;gap:.5rem"><span id="lhsB"></span><span class="slot wide" data-slot="fed" data-g="B" tabindex="0" role="button" aria-label="value of f at the front wheel, empty box"></span></div>
           <div class="tiles" id="tilesB"></div>
@@ -249,6 +253,7 @@
 // ---------- functions ----------
 // Each: f, df (true derivative), dom, view, x/h slider ranges, choices of a,
 // tex(arg) for f(arg), hints, and worked steps at a.
+const XH = '\\textcolor{#b42318}{\\cancel{h}}';   // a struck-through h (red slash, the h keeps its colour)
 const nz = v => (Object.is(v, -0) ? 0 : v);
 function sq(n) { const r = Math.round(Math.sqrt(n)); return r * r === n ? r : null; }
 const sgnTerm = (c, body) => (c < 0 ? ' - ' + (c === -1 && body ? '' : Math.abs(c)) : ' + ' + (c === 1 && body ? '' : c)) + body;
@@ -269,7 +274,7 @@ const FNS = {
       [`\\frac{1}{${a}+h}-\\frac{1}{${a}} = \\frac{${a}}{${a}(${a}+h)}-\\frac{${a}+h}{${a}(${a}+h)}`, 'Common denominator for the two fractions on top: multiply each by what it is missing.'],
       [`= \\frac{${a}-(${a}+h)}{${a}(${a}+h)}`, 'Combine over the common denominator.'],
       [`= \\frac{-h}{${a}(${a}+h)}`, `The ${a}'s cancel and a lone h appears: there's the hidden factor.`],
-      [`\\frac{-h}{${a}(${a}+h)} \\div h = \\frac{-h}{${a}(${a}+h)}\\cdot\\frac{1}{h} = \\frac{-1}{${a}(${a}+h)}`, 'Divide by h: the h cancels (fine, because h ≠ 0 while we take the limit).'],
+      [`\\frac{-h}{${a}(${a}+h)} \\div h = \\frac{-${XH}}{${a}(${a}+h)}\\cdot\\frac{1}{${XH}} = \\frac{-1}{${a}(${a}+h)}`, 'Divide by h, which is multiplying by 1/h: the h cancels (fine, because h ≠ 0 while we take the limit).'],
       [`f'(${a}) = \\lim_{h\\to 0}\\frac{-1}{${a}(${a}+h)} = \\frac{-1}{${a}(${a}+0)} = ${fracTex(-1, a * a)}`, 'Now h = 0 is safe to plug in.'],
     ],
   },
@@ -287,7 +292,7 @@ const FNS = {
       [`\\frac{f(${a}+h)-f(${a})}{h} = \\frac{(${a}+h)^2-${pw(a, 2)}}{h}`, 'Write out the definition.'],
       [`= \\frac{${a * a}${sgnTerm(2 * a, 'h')} + h^2-${a * a}}{h}`, `Expand (${a}+h)².`],
       [`= \\frac{${2 * a}h + h^2}{h} = \\frac{h(${2 * a}+h)}{h}`, `The ${a * a}'s cancel; factor out the h.`],
-      [`= ${2 * a}+h`, 'Cancel the h (h ≠ 0 while taking the limit).'],
+      [`= \\frac{${XH}(${2 * a}+h)}{${XH}} = ${2 * a}+h`, 'Cancel the h (h ≠ 0 while taking the limit).'],
       [`f'(${a}) = \\lim_{h\\to 0}(${2 * a}+h) = ${2 * a}`, 'Now plug in h = 0.'],
     ],
   },
@@ -305,7 +310,7 @@ const FNS = {
       [`\\frac{f(${a}+h)-f(${a})}{h} = \\frac{\\sqrt{${a}+h}-${R}}{h}`, 'Write out the definition.'],
       [`= \\frac{\\sqrt{${a}+h}-${R}}{h}\\cdot\\frac{\\sqrt{${a}+h}+${R}}{\\sqrt{${a}+h}+${R}}`, 'Multiply by the conjugate over itself.'],
       [`= \\frac{(${a}+h)-${a}}{h\\left(\\sqrt{${a}+h}+${R}\\right)} = \\frac{h}{h\\left(\\sqrt{${a}+h}+${R}\\right)}`, 'Difference of squares on top; keep the bottom factored.'],
-      [`= \\frac{1}{\\sqrt{${a}+h}+${R}}`, 'Cancel the h.'],
+      [`= \\frac{${XH}}{${XH}\\left(\\sqrt{${a}+h}+${R}\\right)} = \\frac{1}{\\sqrt{${a}+h}+${R}}`, 'Cancel the h (h ≠ 0 while taking the limit). The 1 is what is left on top.'],
       [`f'(${a}) = \\frac{1}{\\sqrt{${a}}+${R}} = ${r !== null ? fracTex(1, 2 * r) : `\\frac{1}{2\\sqrt{${a}}}`}`, 'Now plug in h = 0.'],
     ]; },
   },
@@ -323,7 +328,7 @@ const FNS = {
       [`\\frac{f(${a}+h)-f(${a})}{h} = \\frac{(${a}+h)^3-${pw(a, 3)}}{h}`, 'Write out the definition.'],
       [`= \\frac{${a ** 3}${sgnTerm(3 * a * a, 'h')}${sgnTerm(3 * a, 'h^2')} + h^3 ${a ** 3 < 0 ? '+ ' + (-(a ** 3)) : '- ' + a ** 3}}{h}`, `Expand (${a}+h)³.`],
       [`= \\frac{h(${3 * a * a}${sgnTerm(3 * a, 'h')} + h^2)}{h}`, 'The constants cancel; factor out the h.'],
-      [`= ${3 * a * a}${sgnTerm(3 * a, 'h')} + h^2`, 'Cancel the h.'],
+      [`= \\frac{${XH}(${3 * a * a}${sgnTerm(3 * a, 'h')} + h^2)}{${XH}} = ${3 * a * a}${sgnTerm(3 * a, 'h')} + h^2`, 'Cancel the h (h ≠ 0 while taking the limit).'],
       [`f'(${a}) = ${3 * a * a}`, 'Now plug in h = 0.'],
     ],
   },
@@ -464,7 +469,12 @@ function fmt(v, d = 4) {
 }
 const texNum = v => fmt(v).replace('−', '-');
 
+// Every h in rendered math gets one colour, so students can follow it to where it cancels.
+// Skips command names (\frac, \sqrt, \cdot…) and \text{…} words.
+const HCOL = '#7c3aed';
+const colorH = s => s.replace(/\\text\{[^}]*\}|\\[a-zA-Z]+|#[0-9a-fA-F]{6}|h/g, m => (m === 'h' ? `{\\textcolor{${HCOL}}{h}}` : m));
 function tex(el, s, display) {
+  s = colorH(s);
   if (window.katex) { try { katex.render(s, el, { throwOnError: false, strict: false, displayMode: !!display }); return; } catch (e) {} }
   el.textContent = s;
 }
@@ -550,7 +560,7 @@ function draw() {
   if ($('legsChk').checked && okA && okB && h !== 0) {
     el('line', { x1: P[0], y1: P[1], x2: Q[0], y2: P[1], class: 'leg' }, clip);
     el('line', { x1: Q[0], y1: P[1], x2: Q[0], y2: Q[1], class: 'leg' }, clip);
-    if (Math.abs(Q[0] - P[0]) > 22) el('text', { x: (P[0] + Q[0]) / 2, y: P[1] + (Q[1] < P[1] ? 16 : -7), class: 'leglbl', 'text-anchor': 'middle' }, clip, 'h');
+    if (Math.abs(Q[0] - P[0]) > 22) el('text', { x: (P[0] + Q[0]) / 2, y: P[1] + (Q[1] < P[1] ? 16 : -7), class: 'leglbl', 'text-anchor': 'middle', style: 'fill:#7c3aed' }, clip, 'h');
     if (Math.abs(Q[1] - P[1]) > 22) el('text', { x: Q[0] + (h > 0 ? 7 : -7), y: (P[1] + Q[1]) / 2 + 4, class: 'leglbl', 'text-anchor': h > 0 ? 'start' : 'end' }, clip, 'rise');
   }
   // bike
@@ -620,7 +630,22 @@ function live() {
 }
 
 // ---------- feed the function (drag and drop) ----------
-const SMILE = '\\text{🙂}';
+const EMOJIS = ['🙂', '😺', '🍕', '🚲', '⭐', '🐸', '🍩', '📦'];
+S.emo = (() => { try { const e = localStorage.getItem('dd_emoji'); return EMOJIS.includes(e) ? e : '🙂'; } catch (e) { return '🙂'; } })();
+const SMILE = () => `\\text{${S.emo}}`;
+const emo = t => t.replace(/🙂/g, S.emo);
+function drawRule() { const f = F(); tex($('ruleB'), `f(${BOX(SMILE())}) = ${f.tex(BOX(SMILE()))}`, true); }
+function setEmoji(e) {
+  S.emo = e; try { localStorage.setItem('dd_emoji', e); } catch (x) {}
+  document.querySelectorAll('.emo').forEach(sp => { sp.textContent = e; });
+  document.querySelectorAll('#emoPick button').forEach(b => b.setAttribute('aria-checked', String(b.textContent === e)));
+  drawRule();
+  if (FEED.shownB && document.querySelector('.slot[data-slot=fed].filled')) FEED.shownB(); else if ($('feedBOut').querySelector('.note.bad')) $('feedBOut').innerHTML = '';
+}
+EMOJIS.forEach(e => {
+  const b = document.createElement('button'); b.textContent = e; b.setAttribute('role', 'radio');
+  b.setAttribute('aria-label', 'use ' + e); b.onclick = () => setEmoji(e); $('emoPick').appendChild(b);
+});
 const BOX = c => `\\colorbox{#fde68a}{$${c}$}`;
 let selTile = null;
 const FEED = {};
@@ -662,7 +687,7 @@ function dropOn(tile, slot) {
   if (tile.dataset.g !== slot.dataset.g || slot.classList.contains('filled')) return;
   const r = FEED.check[slot.dataset.slot](tile.dataset.v);
   if (selTile) selectTile(selTile);
-  if (!r.ok) { bounce(tile); bounce(slot); note(r.out, 'bad', r.msg); return; }
+  if (!r.ok) { bounce(tile); bounce(slot); note(r.out, 'bad', emo(r.msg)); return; }
   slot.innerHTML = tile.innerHTML; slot.classList.remove('bounce'); slot.classList.add('filled'); slot.removeAttribute('tabindex');
   slot.setAttribute('aria-label', slot.getAttribute('aria-label').replace('empty box', 'filled with ' + tile.textContent));
   r.done();
@@ -696,7 +721,7 @@ function buildFeed() {
     $('feedB').hidden = false;
   };
   // B: feed the front wheel to the rule
-  tex($('ruleB'), `f(${BOX(SMILE)}) = ${f.tex(BOX(SMILE))}`, true);
+  FEED.shownB = null; setEmoji(S.emo);
   tex($('lhsB'), `f(${a}+h) =`);
   const tB = $('tilesB'); tB.innerHTML = '';
   const ch = CHOICES[S.key](a);
@@ -711,14 +736,14 @@ function buildFeed() {
     fed: v => { const c = ch[+v], h1 = f.dom(a + 1) ? 1 : 0.5;
       return { out: 'feedBOut', ok: !!c.ok,
         msg: `${c.msg}<br><span class="small">Check with a number, h = ${h1}: f(${a + h1}) = ${fmt(f.f(a + h1), 5)}, but ${inlineTex('\\displaystyle ' + c.t)} gives ${fmt(c.fn(h1), 5)}.</span>`,
-        done: () => {
+        done: FEED.shownB = () => {
           tB.querySelectorAll('.tile').forEach(t => { t.disabled = true; });
-          const out = $('feedBOut'); out.innerHTML = '<p class="note ok">✓ The whole block went in: every 🙂 became ' + a + ' + h. Same machine for the back wheel, with 🙂 = ' + a + ':</p><div class="subst"></div><p class="small">That is the top of the quotient in step 2. Next: why can\'t h just be 0?</p>';
+          const out = $('feedBOut'); out.innerHTML = '<p class="note ok">✓ The whole block went in: every ' + S.emo + ' became ' + a + ' + h. Same machine for the back wheel, with ' + S.emo + ' = ' + a + ':</p><div class="subst"></div><p class="small">That is the top of the quotient in step 2. Next: why can\'t h just be 0?</p>';
           const rows = [
             `f(${BOX(front)}) = ${f.tex(BOX(front))}`,
             `f(${BOX(String(a))}) = ${f.tex(BOX(String(a)))} = ${texNum(f.f(a))}`,
             `\\frac{f(${a}+h)-f(${a})}{h} = \\frac{${f.tex(front)} - ${f.tex(String(a))}}{h}`,
-          ].map(r => r.replace(/🙂/g, SMILE));
+          ].map(r => r.replace(/🙂/g, SMILE()));
           rows.forEach(r => { const d = document.createElement('div'); d.className = 'row'; tex(d, r, true); out.querySelector('.subst').appendChild(d); });
         } };
     },
