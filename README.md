@@ -22,7 +22,11 @@ the difference quotient [f(x+h) − f(x)] / h.
 - **Now do it by hand** (the problem f'(a)):
   Drag and drop throughout, or click a tile then a box (keyboard works too);
   the tiles sit above the boxes. Wrong drops bounce with a reason. Steps 2–3
-  use x and h; the problem's point comes in at step 4.
+  use x and h; the problem's point comes in at step 4. Steps appear one at a
+  time (`reveal()`): each opens when the one before it is done (1 → 2 on
+  the first feed, → 3 when both heights are in, → 4 when rise/run is built,
+  → 5 at the plugged-in quotient, → 6 and the hints after *Plug in h = 0*,
+  → 7 once the rewrite survives h = 0). Changing function starts over at 1.
   1. *Meet the machine.* The student drags something into f(▢): an emoji
      (🙂 🍕 🐸 📦 🚲), a number (3 and −2; 4 and 9 for √x) or x. The rule
      f(?) = 1/? fills every box with it ("whatever you feed it replaces every

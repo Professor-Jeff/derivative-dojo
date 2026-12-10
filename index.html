@@ -130,6 +130,8 @@
 
   .task { margin: .6rem 0 0; padding-top: .6rem; border-top: 1px solid var(--line); }
   .task:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  .task.fresh { animation: fresh 1.2s ease-out; }
+  @keyframes fresh { 0% { background: #fff7ed; } 100% { background: transparent; } }
   .task h3 { font-size: .95rem; margin: 0 0 .35rem; }
   .task p { margin: .25rem 0; font-size: .93rem; line-height: 1.4; }
   .inrow { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; margin-top: .35rem; }
@@ -262,14 +264,14 @@
         <div id="feedPOut"></div>
       </div>
 
-      <div class="task">
+      <div class="task" id="zeroTask" hidden>
         <h3>5. Why can't we just plug in h = 0?</h3>
         <div class="eq" id="eqA"></div>
         <div class="btns"><button id="tryZero">Plug in h = 0</button></div>
         <div id="zeroOut"></div>
       </div>
 
-      <div class="task">
+      <div class="task" id="simpTask" hidden>
         <h3>6. Rewrite it so the h cancels</h3>
         <p>Do the algebra on paper. When the h on the bottom has cancelled, type what is left. It can (and should) still have h in it.</p>
         <div class="inrow">
@@ -281,7 +283,7 @@
         <p class="small">Type <code>sqrt(…)</code> for √, <code>^</code> for powers. <code>2(2+h)</code> means 2·(2+h).</p>
       </div>
 
-      <div class="task">
+      <div class="task" id="ansTask" hidden>
         <h3>7. Now let h → 0</h3>
         <div class="inrow">
           <span id="ansLbl"></span>
@@ -291,7 +293,7 @@
         <div id="ansOut"></div>
       </div>
 
-      <div class="task">
+      <div class="task" id="hintTask" hidden>
         <h3>Stuck? Factoring hints</h3>
         <ol class="hints" id="hints"></ol>
         <div class="btns"><button id="hintBtn">Show a hint</button><button id="stepBtn">Show the next line of the worked solution</button></div>
@@ -725,6 +727,13 @@ function live() {
   $('xhV').textContent = 'x + h = ' + fmt(x + h, 3);
 }
 
+// Steps appear one at a time: each is shown when the one before it is done.
+function reveal(id) {
+  const t = $(id); if (!t.hidden) return;
+  t.hidden = false;
+  t.classList.add('fresh'); setTimeout(() => t.classList.remove('fresh'), 1200);
+  setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+}
 // ---------- feed the function (drag and drop) ----------
 const EMOJIS = ['🙂', '🍕', '🚲', '🐸', '📦'];   // placeholders; the machine also takes numbers and x
 S.emo = (() => { try { const e = localStorage.getItem('dd_emoji'); return EMOJIS.includes(e) ? e : '🙂'; } catch (e) { return '🙂'; } })();
@@ -830,7 +839,7 @@ function buildFeed() {
   sel = null; S.rev = {}; S.placedW = {}; S.wheelsOpen = true; S.selWheel = null; FEED.showH = null;
   document.querySelectorAll('.slot').forEach(s => { s.classList.remove('filled', 'armed', 'hover', 'bounce', 'fed'); s.innerHTML = ''; s.tabIndex = 0; s.title = 'Drop a tile here'; s.setAttribute('aria-label', s.dataset.label); });
   ['feedROut', 'feedPOut'].forEach(id => { $(id).innerHTML = ''; });
-  ['feedTask', 'feedH', 'hpartX', 'hpartXH', 'riseTask', 'plugTask'].forEach(id => { $(id).hidden = true; });
+  ['feedTask', 'feedH', 'hpartX', 'hpartXH', 'riseTask', 'plugTask', 'zeroTask', 'simpTask', 'ansTask', 'hintTask'].forEach(id => { $(id).hidden = true; });
   $('machOut').innerHTML = ''; S.fed = false; S.wheelsOpen = false; $('feedWOut').innerHTML = '';
   setEmoji(S.emo);
 
@@ -860,7 +869,7 @@ function buildFeed() {
       `✓ Both wheels found. Every ${S.emo} became the wheel's spot: x for the back wheel, the whole x + h for the front wheel.`,
       'Look at the graph: each height is carried across to the y-axis. The rise is the gap between those two marks.');
     FEED.showH();
-    $('riseTask').hidden = false;
+    reveal('riseTask');
   };
   // --- step 2: rise over run
   const tR = $('tilesR'); tR.innerHTML = '';
@@ -876,7 +885,7 @@ function buildFeed() {
     okRows('feedROut', [`\\frac{\\text{rise}}{\\text{run}} = \\frac{f(x+h)-f(x)}{h} = \\frac{${Fxh} - ${Fx}}{h}`],
       '✓ That is the bike\'s tilt, and it is exactly the fraction in the definition of the derivative.',
       'On the graph the rise and run are now labelled.');
-    $('plugTask').hidden = false;
+    reveal('plugTask');
   };
   // --- step 3: plug in x = a
   tex($('plugHead'), `x = ${a}`); tex($('plugA'), String(a));
@@ -902,7 +911,7 @@ function buildFeed() {
         const more = { emoji: 'Now try a number, or x.', num: 'A number goes in exactly like a symbol does, and out comes a number: the height of the curve above ' + inlineTex(v) + '.', x: 'That\'s the formula you started with: x is just one more thing you can feed in. Soon you\'ll feed it x + h.' }[k];
         const o = $('machOut');
         o.innerHTML = `<p class="note ok">✓ The machine took ${shown} and put it in <b>every</b> box on the right. That's all a function does: whatever you feed it replaces every box, all of it at once, as one block. ${more} (Drag another one in to swap it.)</p>`;
-        if (first) { $('feedTask').hidden = false; S.wheelsOpen = true; draw(); }
+        if (first) { reveal('feedTask'); S.wheelsOpen = true; draw(); }
       } }),
     atx: v => ({ out: 'feedWOut', ok: v === 'back', done: wheelDone('back', 'hpartX'),
       msg: 'That\'s the <b>front</b> wheel: it is h further along the road, at x + h. Which wheel sits at x?' }),
@@ -932,6 +941,7 @@ function buildFeed() {
         done: () => {
           tP.querySelectorAll('.tile').forEach(t => { t.disabled = true; });
           S.x = S.a; stopAnim(); render();
+          reveal('zeroTask');
           okRows('feedPOut', [`\\frac{f(${a}+h)-f(${a})}{h} = ${c.t}`],
             `✓ The bike on the graph is now parked with its back wheel at x = ${a}.`, 'Next: why can\'t h just be 0?');
         } };
@@ -959,6 +969,7 @@ function note(id, cls, html) { $(id).innerHTML = `<p class="note ${cls}">${html}
 function inlineTex(s) { const sp = document.createElement('span'); tex(sp, s); return sp.outerHTML; }
 
 $('tryZero').onclick = () => {
+  reveal('simpTask'); reveal('hintTask');
   const f = F(), a = S.a, A = f.f(a);
   note('zeroOut', 'bad', `${inlineTex(`\\frac{${f.tex(a + '+0')} - ${f.tex(String(a))}}{0} = \\frac{${texNum(A)} - ${texNum(A)}}{0} = \\frac{0}{0}`)}<br>
     0/0 isn't an answer: it means "the top and the bottom both vanish." The h on the bottom has to be <b>cancelled</b> before h = 0 is allowed. That means finding a factor of h hiding in the top.`);
@@ -992,6 +1003,7 @@ function checkSimp() {
     note('simpOut', 'info', `✓ That equals the difference quotient for every h I tried. But at h = 0 it still gives ${isNaN(at0) ? '0/0' : 'division by zero'}: the h on the bottom hasn't cancelled yet. Keep factoring.`);
     return;
   }
+  reveal('ansTask');
   note('simpOut', 'ok', `✓ Equal to the difference quotient for every h I tried, <b>and</b> it survives h = 0. Nice factoring. Now go to step 7 and let h → 0.`);
 }
 $('simpBtn').onclick = checkSimp;
