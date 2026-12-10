@@ -33,8 +33,12 @@ the difference quotient [f(x+h) − f(x)] / h.
      used next and unlocks step 2. The last emoji fed is the placeholder in
      the later reminders and feedback (remembered in localStorage
      `dd_emoji`); numbers and x don't replace it.
-  2. *Find the wheels.* Drag a wheel **off the bike on the graph** (or a wheel
-     tile) into "▢ sits at x" and "▢ sits at x + h". Then a one-line
+  2. *Find the wheels.* A small fixed picture of the bike on the curve
+     (`drawMini()`, framing in `MINI`) shows x and x + h on the axis and the
+     run (h) and rise legs under the bike. The student drags a wheel **off
+     that picture** (or off the big graph; click-then-click and Enter work
+     too) into "▢ sits at x" and "▢ sits at x + h"; placed wheels grey out.
+     Then a one-line
      reminder of the machine appears and the student drags each wheel's
      height into its row: f(x) and f(x + h), from tiles that include the
      usual slips (f(x) + h, f(h), f(x) + f(h)); wrong ones get a reason and a

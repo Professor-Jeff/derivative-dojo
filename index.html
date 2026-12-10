@@ -99,13 +99,17 @@
   .wchip { font-weight: 600; white-space: nowrap; }
   .tiltlbl { white-space: nowrap; font-family: KaTeX_Main, Georgia, serif; font-size: 1.2rem; }
   .rrlbl { display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; padding: .5rem 0 .4rem; font-size: .82rem; color: var(--muted); }
-  #plot .hit { fill: transparent; cursor: grab; }
-  #plot .wsel { fill: none; stroke: var(--bike); stroke-width: 3; stroke-dasharray: 5 3; }
+  #plot .hit, #mini .hit { fill: transparent; cursor: grab; }
+  #mini .hit:focus-visible { outline: none; stroke: var(--accent); stroke-width: 3; }
+  #mini { display: block; width: 100%; max-width: 400px; margin: .25rem auto .4rem; background: #fff; border: 1px solid var(--line); border-radius: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #mini .mlbl { font: italic 700 15px Georgia, serif; fill: var(--ink); }
+  #mini .placed { fill: #fff; opacity: .7; }
+  #plot .wsel, #mini .wsel { fill: none; stroke: var(--bike); stroke-width: 3; stroke-dasharray: 5 3; }
   #plot .hline { stroke: #0f766e; stroke-width: 1.6; stroke-dasharray: 6 4; }
   #plot .hdot { fill: #0f766e; }
   #plot .hgap { stroke: #0f766e; stroke-width: 6; stroke-linecap: round; opacity: .55; }
   #plot .hlbl { font-size: 13px; font-weight: 700; fill: #0f766e; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
-  #plot .leglbl { paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+  #mini .leglbl, #plot .leglbl { paint-order: stroke; stroke: #fff; stroke-width: 4px; }
   .slot.emoslot { min-width: 3.2rem; min-height: 3rem; font-size: 1.7rem; }
   .slot.emoslot.fed { border-style: solid; border-color: #eab308; background: #fde68a; }
   .fpar { font-family: KaTeX_Main, Georgia, serif; font-size: 1.5rem; }
@@ -219,9 +223,9 @@
 
       <div class="task" id="feedTask" hidden>
         <h3>2. Find the wheels</h3>
-        <p>Which wheel of the bike sits at <i>x</i>, and which at <i>x + h</i>? Drag a wheel off the bike on the graph into each row, or use the wheel tiles.</p>
-        <div class="tilelbl">Drag a wheel off the bike, or one of these <span aria-hidden="true">↓</span></div>
-        <div class="tiles" id="tilesW"></div>
+        <p>Which wheel of the bike sits at <i>x</i>, and which at <i>x + h</i>? Drag a wheel off the bike in the picture into its row. (The wheels on the big graph work too.)</p>
+        <div class="tilelbl">Drag a wheel off this bike <span aria-hidden="true">↓</span></div>
+        <svg id="mini" viewBox="0 0 360 200" role="group" aria-label="Picture of the bike on the curve, with x and x + h marked on the x-axis. Each wheel can be picked up."></svg>
         <div id="feedH" hidden>
           <div class="machine">How high is each wheel? Its height is <i>f</i> of where it sits, so feed the machine: <span id="ruleB"></span>, with the wheel's spot as the <span class="emo">🙂</span>.</div>
           <div class="tilelbl">Feed <i>f</i>: drag each wheel's height into its row <span aria-hidden="true">↓</span></div>
@@ -618,6 +622,49 @@ function draw() {
   if (!okB) el('text', { x: W / 2, y: PAD + 20, class: 'warn', 'text-anchor': 'middle' }, svg, 'The front wheel is off the road: f(x + h) is undefined.');
   else if (!okA) el('text', { x: W / 2, y: PAD + 20, class: 'warn', 'text-anchor': 'middle' }, svg, 'The back wheel is off the road: f(x) is undefined.');
   if (S.zoom > 1) el('text', { x: W - PAD - 4, y: PAD + 14, class: 'ticklbl', 'text-anchor': 'end' }, svg, `zoom ×${S.zoom}`);
+  drawMini();
+}
+// A fixed little picture of the bike for step 2: x and x + h on the axis, run and rise legs, wheels you can pick up.
+const MINI = {   // back wheel x, gap h, view [x0, x1, y0, y1], chosen so the rise is easy to see
+  recip: [0.9, 1.4, [0.15, 3.1, -0.45, 2.05]],
+  square: [0.9, 1, [-0.5, 2.3, -1.2, 4.9]],
+  sqrt: [0.8, 3.2, [-0.35, 5.3, -0.55, 2.45]],
+  cube: [0.9, 0.6, [-0.3, 1.9, -1.3, 4.7]],
+};
+function drawMini() {
+  const ms = $('mini'); if (!ms || !S.rev) return;
+  const a = document.activeElement, focusW = a && ms.contains(a) && a.dataset ? a.dataset.wheel : null;
+  ms.innerHTML = '';
+  const f = F(), [x0, h0, [vx0, vx1, vy0, vy1]] = MINI[S.key], MW = 360, MH = 200, mp = 12;
+  const sx = x => mp + (x - vx0) / (vx1 - vx0) * (MW - 2 * mp), sy = y => MH - mp - (y - vy0) / (vy1 - vy0) * (MH - 2 * mp);
+  const g = el('g', {}, ms), ay = sy(0);
+  el('line', { x1: mp, x2: MW - mp, y1: ay, y2: ay, class: 'axis' }, g);
+  if (vx0 < 0 && vx1 > 0) el('line', { x1: sx(0), x2: sx(0), y1: mp, y2: MH - mp, class: 'axis' }, g);
+  let d = '', pen = false;
+  for (let k = 0; k <= 240; k++) {
+    const x = vx0 + (vx1 - vx0) * k / 240, y = f.dom(x) ? f.f(x) : NaN, ok = isFinite(y) && y < vy1 + 2 && y > vy0 - 2;
+    if (ok) { d += (pen ? 'L' : 'M') + sx(x).toFixed(1) + ' ' + sy(y).toFixed(1); pen = true; } else pen = false;
+  }
+  el('path', { d, class: 'curve' }, g);
+  const P = [sx(x0), sy(f.f(x0))], Q = [sx(x0 + h0), sy(f.f(x0 + h0))];
+  el('line', { x1: P[0], y1: P[1], x2: P[0], y2: ay, class: 'drop' }, g);
+  el('line', { x1: Q[0], y1: Q[1], x2: Q[0], y2: ay, class: 'drop' }, g);
+  el('text', { x: P[0], y: ay + 17, class: 'mlbl', 'text-anchor': 'middle' }, g, 'x');
+  el('text', { x: Q[0], y: ay + 17, class: 'mlbl', 'text-anchor': 'middle' }, g, 'x + h');
+  // rise/run triangle UNDER the bike: corner below the higher wheel, so the legs stay clear of the frame
+  const up = Q[1] < P[1], low = up ? P : Q, high = up ? Q : P, C = [high[0], low[1]];
+  el('line', { x1: low[0], y1: low[1], x2: C[0], y2: C[1], class: 'leg' }, g);
+  el('line', { x1: C[0], y1: C[1], x2: high[0], y2: high[1], class: 'leg' }, g);
+  el('text', { x: (P[0] + Q[0]) / 2, y: low[1] + 17, class: 'leglbl', 'text-anchor': 'middle', style: 'fill:#7c3aed' }, g, 'h');
+  el('text', { x: C[0] + (up ? 7 : -7), y: (high[1] + low[1]) / 2 + 4, class: 'leglbl', 'text-anchor': up ? 'start' : 'end' }, g, 'rise');
+  drawBike(g, P, Q, h0);
+  [['back', P, 'left wheel'], ['front', Q, 'right wheel']].forEach(([w, pt, name]) => {
+    if (S.placedW[w]) { el('circle', { cx: pt[0], cy: pt[1], r: R + 2, class: 'placed' }, g); return; }
+    if (S.selWheel === w) el('circle', { cx: pt[0], cy: pt[1], r: R + 6, class: 'wsel' }, g);
+    const c = el('circle', { cx: pt[0], cy: pt[1], r: R + 5, class: 'hit', 'data-wheel': w, tabindex: 0, role: 'button', 'aria-label': `pick up the ${name}` }, g);
+    el('title', {}, c, 'Drag this wheel into its row below (or click it, then click a row)');
+    if (focusW === w) c.focus();
+  });
 }
 const R = 15;
 function drawWheel(g, P) {
@@ -767,8 +814,12 @@ document.querySelectorAll('.slot').forEach(s => {
   s.addEventListener('click', go);
   s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 });
-svg.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('[data-wheel]'); if (!t) return; stopAnim(); startDrag(e, wheelItem(t.dataset.wheel), t); });
-svg.addEventListener('click', e => { if (justDragged) { justDragged = false; return; } const t = e.target.closest && e.target.closest('[data-wheel]'); if (t) setSel(wheelItem(t.dataset.wheel)); });
+[svg, $('mini')].forEach(node => {
+  const wheelOf = e => e.target.closest && e.target.closest('[data-wheel]');
+  node.addEventListener('pointerdown', e => { const t = wheelOf(e); if (!t) return; stopAnim(); startDrag(e, wheelItem(t.dataset.wheel), t); });
+  node.addEventListener('click', e => { if (justDragged) { justDragged = false; return; } const t = wheelOf(e); if (t) setSel(wheelItem(t.dataset.wheel)); });
+  node.addEventListener('keydown', e => { const t = wheelOf(e); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSel(wheelItem(t.dataset.wheel)); } });
+});
 function okRows(out, rows, note1, after) {
   const o = $(out); o.innerHTML = `<p class="note ok">${note1}</p><div class="subst"></div>${after ? `<p class="small">${after}</p>` : ''}`;
   rows.forEach(r => { const d = document.createElement('div'); d.className = 'row'; tex(d, r.replace(/🙂/g, SMILE()), true); o.querySelector('.subst').appendChild(d); });
@@ -791,10 +842,8 @@ function buildFeed() {
   tex($('lblHX'), 'f(x) ='); tex($('lblHXH'), 'f(x+h) =');
 
   // --- step 1a: which wheel sits where
-  const tW = $('tilesW'); tW.innerHTML = '';
-  ['front', 'back'].forEach(w => makeTile(tW, WHEEL[w], w, 'W', 'Drag me into a row below (or click me, then click a row)'));
   const wheelDone = (w, part) => () => {
-    S.placedW[w] = true; tW.querySelector(`[data-v=${w}]`).disabled = true;
+    S.placedW[w] = true;
     $(part).hidden = false; $('feedH').hidden = false;
     S.wheelsOpen = !(S.placedW.back && S.placedW.front); draw();
   };
