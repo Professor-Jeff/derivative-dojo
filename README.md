@@ -20,13 +20,23 @@ the difference quotient [f(x+h) − f(x)] / h.
 - **Shrinking-bike table.** h = ±1, ±0.5, ±0.1, ±0.01, ±0.001 and 0 at the
   current x; the row nearest the current h is highlighted.
 - **Now do it by hand** (the problem f'(a)):
-  1. *Plug in h = 0* shows the 0/0 and says why the h must cancel first.
-  2. *Rewrite it so the h cancels.* The student types their simplified
+  1. *Feed the function* (drag and drop, or click a tile then a box; keyboard
+     works too). (a) Drag positions into f(▢) − f(▢) over h: tiles a + h,
+     a, h and a·h; wrong ones bounce with a reason (h is the gap, not a place;
+     a·h is times, not plus; front vs. back wheel). When both are right the
+     bike parks at x = a. (b) The rule is shown as f(🙂) = …🙂… ("🙂 is
+     whatever you feed it, replaced everywhere, as one block"), and the student
+     drags the value of f(a + h) from the right answer and the usual slips
+     (1/a + h, 1/a + 1/h; a² + h², a + h²; √a + √h; …). A wrong pick shows why
+     and a check with h = 1. Then the page shows both substitutions with the
+     fed block highlighted.
+  2. *Plug in h = 0* shows the 0/0 and says why the h must cancel first.
+  3. *Rewrite it so the h cancels.* The student types their simplified
      quotient (still in h). The page parses it (no `eval`), shows how it read
      it, and checks it numerically against the difference quotient at several
      h. Three outcomes: not equal (with the h where it fails), equal but still
      0/0 at h = 0 ("keep factoring"), or equal and defined at h = 0.
-  3. *Let h → 0.* Checks the final number.
+  4. *Let h → 0.* Checks the final number.
   - *Factoring hints* (one at a time), then *the worked solution* one line at
     a time with a reason under each line.
 

@@ -71,13 +71,35 @@
   .eq { font-size: 1.05rem; overflow-x: auto; padding: .2rem 0; }
   .eq .row { margin: .35rem 0; overflow-x: auto; overflow-y: hidden; }
   .eq .katex-display { margin: .3em 0; }
-  @media (max-width: 520px) { .eq, ol.steps li > div { font-size: .85rem; } .card { padding: .6rem; } }
+  @media (max-width: 520px) { .eq, ol.steps li > div, .subst { font-size: .85rem; } .card { padding: .6rem; } }
   .tilt { display: flex; align-items: baseline; gap: .6rem; margin-top: .4rem; padding: .5rem .6rem; background: #fff7ed; border-left: 4px solid var(--bike); border-radius: 6px; }
   .tilt .big { font-size: 1.6rem; font-weight: 700; font-family: ui-monospace, Menlo, monospace; color: var(--bike); }
   .note { margin: .5rem 0 0; padding: .45rem .6rem; border-radius: 6px; font-size: .92rem; line-height: 1.4; }
   .note.bad { background: #fef3f2; color: var(--bad); border-left: 4px solid var(--bad); }
   .note.ok { background: #effaf1; color: #14532d; border-left: 4px solid var(--ok); }
   .note.info { background: #f3f7ff; border-left: 4px solid var(--accent); }
+  /* feed the function */
+  .dqbox { display: flex; justify-content: center; margin: .5rem 0; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; font-family: KaTeX_Main, Georgia, serif; font-size: 1.25rem; }
+  .frac .num { display: flex; align-items: center; gap: .15rem; padding: 0 .4rem .3rem; border-bottom: 2px solid var(--ink); }
+  .frac .den { padding-top: .2rem; font-style: italic; }
+  .frac i { font-family: KaTeX_Math, Georgia, serif; }
+  .slot { display: inline-flex; align-items: center; justify-content: center; min-width: 4.2rem; min-height: 2.3rem; padding: .2rem .35rem; border: 2px dashed #8c959f; border-radius: 8px; background: #f8fafc; cursor: pointer; font-size: 1rem; vertical-align: middle; }
+  .slot.wide { min-width: 7rem; }
+  .slot.hover, .slot.armed:hover { border-color: var(--accent); background: #e8f0fe; }
+  .slot.armed { border-color: var(--bike); }
+  .slot.filled { border-style: solid; border-color: var(--ok); background: #effaf1; cursor: default; }
+  .slot.bounce, .tile.bounce { animation: shake .35s; border-color: var(--bad); }
+  .tiles { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: .5rem 0; }
+  .tile { min-width: 3.4rem; min-height: 2.3rem; padding: .2rem .6rem; border: 2px solid #57606a; border-radius: 8px; background: #fff; box-shadow: 0 2px 0 #b6bec8; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .tile[aria-pressed=true] { background: #fff7ed; border-color: var(--bike); box-shadow: 0 0 0 3px #fed7aa; color: var(--ink); }
+  .tile:disabled { opacity: .3; box-shadow: none; }
+  #ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -60%); display: none; }
+  #ghost .tile { box-shadow: 0 6px 16px rgba(0,0,0,.25); background: #fff7ed; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .machine { margin: .45rem 0; padding: .5rem .6rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; font-size: .93rem; line-height: 1.45; }
+  .machine .rule { font-size: 1.15rem; text-align: center; margin: .2rem 0 .35rem; }
+  .subst .row { margin: .3rem 0; overflow-x: auto; overflow-y: hidden; }
 
   .task { margin: .6rem 0 0; padding-top: .6rem; border-top: 1px solid var(--line); }
   .task:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
@@ -163,15 +185,32 @@
     <div class="card" id="work">
       <h2>Now do it by hand: find <span id="workGoal"></span></h2>
 
+      <div class="task" id="feedTask">
+        <h3>1. Feed the function: which wheel goes where?</h3>
+        <p>The definition needs <i>f</i> at the front wheel and <i>f</i> at the back wheel. Drag each position into its f(&nbsp;), or click a tile and then click a box.</p>
+        <div class="dqbox"><div class="frac"><div class="num"><i>f</i>(<span class="slot" data-slot="front" data-g="A" tabindex="0" role="button" aria-label="first f, empty box"></span>)&nbsp;−&nbsp;<i>f</i>(<span class="slot" data-slot="back" data-g="A" tabindex="0" role="button" aria-label="second f, empty box"></span>)</div><div class="den">h</div></div></div>
+        <div class="tiles" id="tilesA"></div>
+        <div id="feedAOut"></div>
+        <div id="feedB" hidden>
+          <div class="machine">
+            <div class="rule" id="ruleB"></div>
+            Think of <i>f</i> as a machine and 🙂 as <b>whatever you feed it</b>. Whatever goes in the parentheses replaces <b>every</b> 🙂, all of it at once, as one block.
+          </div>
+          <div class="dqbox" style="align-items:center;gap:.5rem"><span id="lhsB"></span><span class="slot wide" data-slot="fed" data-g="B" tabindex="0" role="button" aria-label="value of f at the front wheel, empty box"></span></div>
+          <div class="tiles" id="tilesB"></div>
+          <div id="feedBOut"></div>
+        </div>
+      </div>
+
       <div class="task">
-        <h3>1. Why can't we just plug in h = 0?</h3>
+        <h3>2. Why can't we just plug in h = 0?</h3>
         <div class="eq" id="eqA"></div>
         <div class="btns"><button id="tryZero">Plug in h = 0</button></div>
         <div id="zeroOut"></div>
       </div>
 
       <div class="task">
-        <h3>2. Rewrite it so the h cancels</h3>
+        <h3>3. Rewrite it so the h cancels</h3>
         <p>Do the algebra on paper. When the h on the bottom has cancelled, type what is left. It can (and should) still have h in it.</p>
         <div class="inrow">
           <input type="text" id="simpIn" placeholder="e.g. -1/(2(2+h))" autocomplete="off" spellcheck="false" aria-label="your simplified difference quotient">
@@ -183,7 +222,7 @@
       </div>
 
       <div class="task">
-        <h3>3. Now let h → 0</h3>
+        <h3>4. Now let h → 0</h3>
         <div class="inrow">
           <span id="ansLbl"></span>
           <input type="text" id="ansIn" placeholder="a number, e.g. -1/4" autocomplete="off" spellcheck="false" aria-label="your value of the derivative">
@@ -202,6 +241,7 @@
   </div>
 </div>
 </div>
+<div id="ghost"></div>
 <footer>Link to a particular problem with <code>#f=recip&amp;a=2</code> (f = recip, square, sqrt, cube). Everything runs in the browser; nothing is submitted.</footer>
 
 <script>
@@ -287,6 +327,32 @@ const FNS = {
       [`f'(${a}) = ${3 * a * a}`, 'Now plug in h = 0.'],
     ],
   },
+};
+// Choices for "f(a+h) = ?": the right one and the usual slips. fn(h) gives each one's value.
+const P = a => (a < 0 ? `(${a})` : `${a}`);
+const CHOICES = {
+  recip: a => [
+    { t: `\\frac{1}{${a}+h}`, fn: h => 1 / (a + h), ok: true },
+    { t: `\\frac{1}{${a}}+h`, fn: h => 1 / a + h, msg: `Only the ${a} went into the 🙂. The whole ${a} + h goes in, so all of it ends up under the 1.` },
+    { t: `\\frac{1}{${a}}+\\frac{1}{h}`, fn: h => 1 / a + 1 / h, msg: `A fraction does not split over a sum in its bottom: 1/(${a}+h) is not 1/${a} + 1/h.` },
+  ],
+  square: a => [
+    { t: `${P(a)}^2+h`, fn: h => a * a + h, msg: `Only the ${a} got squared. The 🙂 is all of ${a} + h, so all of it gets squared.` },
+    { t: `(${a}+h)^2`, fn: h => (a + h) ** 2, ok: true },
+    { t: `${a}+h^2`, fn: h => a + h * h, msg: `Only the h got squared. The 🙂 is all of ${a} + h, so all of it gets squared.` },
+    { t: `${P(a)}^2+h^2`, fn: h => a * a + h * h, msg: `Squaring does not split over +: (${a}+h)² = (${a}+h)(${a}+h), which has a middle term.` },
+  ],
+  sqrt: a => [
+    { t: `\\sqrt{${a}}\\;+\\;h`, fn: h => Math.sqrt(a) + h, msg: `Only the ${a} went under the root. The 🙂 is all of ${a} + h, so all of it goes under.` },
+    { t: `\\sqrt{${a}}\\;+\\;\\sqrt{h}`, fn: h => Math.sqrt(a) + Math.sqrt(h), msg: `Square roots do not split over +: √(${a}+h) is not √${a} + √h.` },
+    { t: `\\sqrt{${a}+h}`, fn: h => Math.sqrt(a + h), ok: true },
+  ],
+  cube: a => [
+    { t: `${a}+h^3`, fn: h => a + h ** 3, msg: `Only the h got cubed. The 🙂 is all of ${a} + h, so all of it gets cubed.` },
+    { t: `${P(a)}^3+h^3`, fn: h => a ** 3 + h ** 3, msg: `Cubing does not split over +: (${a}+h)³ = (${a}+h)(${a}+h)(${a}+h), which has middle terms.` },
+    { t: `(${a}+h)^3`, fn: h => (a + h) ** 3, ok: true },
+    { t: `${P(a)}^3+h`, fn: h => a ** 3 + h, msg: `Only the ${a} got cubed. The 🙂 is all of ${a} + h, so all of it gets cubed.` },
+  ],
 };
 function pw(a, n) { return a < 0 ? `(${a})^${n}` : `${a ** n}`; }
 function fracTex(p, q) {
@@ -399,7 +465,7 @@ function fmt(v, d = 4) {
 const texNum = v => fmt(v).replace('−', '-');
 
 function tex(el, s, display) {
-  if (window.katex) { try { katex.render(s, el, { throwOnError: false, displayMode: !!display }); return; } catch (e) {} }
+  if (window.katex) { try { katex.render(s, el, { throwOnError: false, strict: false, displayMode: !!display }); return; } catch (e) {} }
   el.textContent = s;
 }
 
@@ -553,6 +619,112 @@ function live() {
   $('xhV').textContent = 'x + h = ' + fmt(x + h, 3);
 }
 
+// ---------- feed the function (drag and drop) ----------
+const SMILE = '\\text{🙂}';
+const BOX = c => `\\colorbox{#fde68a}{$${c}$}`;
+let selTile = null;
+const FEED = {};
+function selectTile(b) {
+  if (selTile) selTile.setAttribute('aria-pressed', 'false');
+  selTile = selTile === b ? null : b;
+  if (selTile) selTile.setAttribute('aria-pressed', 'true');
+  document.querySelectorAll('.slot').forEach(s => s.classList.toggle('armed', !!selTile && s.dataset.g === selTile.dataset.g && !s.classList.contains('filled')));
+}
+function slotAt(ev) { const e = document.elementFromPoint(ev.clientX, ev.clientY); return e && e.closest('.slot:not(.filled)'); }
+function bounce(el) { el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce'); setTimeout(() => el.classList.remove('bounce'), 400); }
+function makeTile(box, html, val, group) {
+  const b = document.createElement('button'); b.className = 'tile'; b.innerHTML = html; b.dataset.v = val; b.dataset.g = group;
+  b.setAttribute('aria-pressed', 'false'); box.appendChild(b);
+  const ghost = $('ghost');
+  b.addEventListener('pointerdown', e => {
+    if (b.disabled || e.button > 0) return;
+    const st = { x: e.clientX, y: e.clientY, drag: false }; let over = null;
+    b.setPointerCapture(e.pointerId);
+    const move = ev => {
+      if (!st.drag && Math.hypot(ev.clientX - st.x, ev.clientY - st.y) > 6) { st.drag = true; ghost.innerHTML = ''; ghost.appendChild(b.cloneNode(true)); ghost.style.display = 'block'; }
+      if (!st.drag) return;
+      ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+      const s = slotAt(ev); if (over && over !== s) over.classList.remove('hover'); over = s && s.dataset.g === group ? s : null; if (over) over.classList.add('hover');
+    };
+    const up = ev => {
+      b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up);
+      if (!st.drag) return;
+      ghost.style.display = 'none'; if (over) over.classList.remove('hover');
+      b.dataset.dragged = '1';
+      if (ev.type === 'pointerup' && over) dropOn(b, over);
+    };
+    b.addEventListener('pointermove', move); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  });
+  b.addEventListener('click', () => { if (b.dataset.dragged) { delete b.dataset.dragged; return; } selectTile(b); });
+  return b;
+}
+function dropOn(tile, slot) {
+  if (tile.dataset.g !== slot.dataset.g || slot.classList.contains('filled')) return;
+  const r = FEED.check[slot.dataset.slot](tile.dataset.v);
+  if (selTile) selectTile(selTile);
+  if (!r.ok) { bounce(tile); bounce(slot); note(r.out, 'bad', r.msg); return; }
+  slot.innerHTML = tile.innerHTML; slot.classList.remove('bounce'); slot.classList.add('filled'); slot.removeAttribute('tabindex');
+  slot.setAttribute('aria-label', slot.getAttribute('aria-label').replace('empty box', 'filled with ' + tile.textContent));
+  r.done();
+}
+document.querySelectorAll('.slot').forEach(s => {
+  const go = () => { if (selTile) dropOn(selTile, s); };
+  s.addEventListener('click', go);
+  s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+});
+
+function buildFeed() {
+  const f = F(), a = S.a, front = `${a}+h`;
+  selTile = null;
+  document.querySelectorAll('.slot').forEach(s => { s.className = 'slot' + (s.dataset.g === 'B' ? ' wide' : ''); s.innerHTML = ''; s.tabIndex = 0; s.setAttribute('aria-label', s.getAttribute('aria-label').replace(/filled with .*/, 'empty box')); });
+  ['feedAOut', 'feedBOut'].forEach(id => { $(id).innerHTML = ''; });
+  $('feedB').hidden = true;
+  // A: which wheel goes where
+  const tA = $('tilesA'); tA.innerHTML = '';
+  const A = [['h', 'h'], ['front', front], ['back', String(a)]];
+  if (Math.abs(a) !== 1) A.push(['times', `${a}h`]);
+  A.forEach(([v, t]) => makeTile(tA, inlineTex(t), v, 'A'));
+  const placed = { front: false, back: false };
+  const slip = {
+    h: 'h is the <b>gap</b> between the wheels, not a spot on the road. Where does a wheel actually sit?',
+    times: `${a}h means ${a} <b>times</b> h. The front wheel is ${a} <b>plus</b> the gap h.`,
+  };
+  const doneA = () => {
+    if (!(placed.front && placed.back)) return;
+    note('feedAOut', 'ok', `✓ f(front wheel) − f(back wheel), over the gap h. (The bike on the graph is now parked with its back wheel at x = ${a}.)`);
+    S.x = S.a; stopAnim(); render();
+    $('feedB').hidden = false;
+  };
+  // B: feed the front wheel to the rule
+  tex($('ruleB'), `f(${BOX(SMILE)}) = ${f.tex(BOX(SMILE))}`, true);
+  tex($('lhsB'), `f(${a}+h) =`);
+  const tB = $('tilesB'); tB.innerHTML = '';
+  const ch = CHOICES[S.key](a);
+  ch.forEach((c, k) => makeTile(tB, inlineTex('\\displaystyle ' + c.t), String(k), 'B'));
+  FEED.check = {
+    front: v => ({ out: 'feedAOut',
+      ok: v === 'front', done: () => { tA.querySelector('[data-v=front]').disabled = true; placed.front = true; $('feedAOut').innerHTML = ''; doneA(); },
+      msg: v === 'back' ? `${a} is where the <b>back</b> wheel sits. The first f(&nbsp;) is the <b>front</b> wheel, at x + h.` : slip[v] }),
+    back: v => ({ out: 'feedAOut',
+      ok: v === 'back', done: () => { tA.querySelector('[data-v=back]').disabled = true; placed.back = true; $('feedAOut').innerHTML = ''; doneA(); },
+      msg: v === 'front' ? `${a} + h is the <b>front</b> wheel. The second f(&nbsp;) is the <b>back</b> wheel, at x = ${a}.` : slip[v] }),
+    fed: v => { const c = ch[+v], h1 = f.dom(a + 1) ? 1 : 0.5;
+      return { out: 'feedBOut', ok: !!c.ok,
+        msg: `${c.msg}<br><span class="small">Check with a number, h = ${h1}: f(${a + h1}) = ${fmt(f.f(a + h1), 5)}, but ${inlineTex('\\displaystyle ' + c.t)} gives ${fmt(c.fn(h1), 5)}.</span>`,
+        done: () => {
+          tB.querySelectorAll('.tile').forEach(t => { t.disabled = true; });
+          const out = $('feedBOut'); out.innerHTML = '<p class="note ok">✓ The whole block went in: every 🙂 became ' + a + ' + h. Same machine for the back wheel, with 🙂 = ' + a + ':</p><div class="subst"></div><p class="small">That is the top of the quotient in step 2. Next: why can\'t h just be 0?</p>';
+          const rows = [
+            `f(${BOX(front)}) = ${f.tex(BOX(front))}`,
+            `f(${BOX(String(a))}) = ${f.tex(BOX(String(a)))} = ${texNum(f.f(a))}`,
+            `\\frac{f(${a}+h)-f(${a})}{h} = \\frac{${f.tex(front)} - ${f.tex(String(a))}}{h}`,
+          ].map(r => r.replace(/🙂/g, SMILE));
+          rows.forEach(r => { const d = document.createElement('div'); d.className = 'row'; tex(d, r, true); out.querySelector('.subst').appendChild(d); });
+        } };
+    },
+  };
+}
+
 // ---------- problem panel ----------
 function setProblem() {
   const f = F(), a = S.a;
@@ -566,6 +738,7 @@ function setProblem() {
   $('simpIn').value = ''; $('ansIn').value = '';
   S.hint = 0; S.step = 0; $('hints').innerHTML = ''; $('steps').innerHTML = '';
   $('hintBtn').disabled = false; $('stepBtn').disabled = false;
+  buildFeed();
 }
 function note(id, cls, html) { $(id).innerHTML = `<p class="note ${cls}">${html}</p>`; }
 function inlineTex(s) { const sp = document.createElement('span'); tex(sp, s); return sp.outerHTML; }
@@ -588,7 +761,7 @@ function checkSimp() {
   const f = F(), a = S.a, env = h => ({ h, x: a, a });
   if (!hasVar(t, 'h')) {
     const v = evalT(t, env(0));
-    note('simpOut', 'info', `That's a single number (${fmt(v)}), with no h left. Here I'm asking for the quotient <i>after</i> cancelling, while it still has h in it, e.g. ${inlineTex(S.key === 'square' ? `${2 * a}+h` : '\\ldots h \\ldots')}. Put the final number in step 3.`);
+    note('simpOut', 'info', `That's a single number (${fmt(v)}), with no h left. Here I'm asking for the quotient <i>after</i> cancelling, while it still has h in it, e.g. ${inlineTex(S.key === 'square' ? `${2 * a}+h` : '\\ldots h \\ldots')}. Put the final number in step 4.`);
     return;
   }
   const hs = [0.37, -0.21, 0.83, 0.05, -0.43, 1.3, 0.011].filter(h => f.dom(a + h));
@@ -604,7 +777,7 @@ function checkSimp() {
     note('simpOut', 'info', `✓ That equals the difference quotient for every h I tried. But at h = 0 it still gives ${isNaN(at0) ? '0/0' : 'division by zero'}: the h on the bottom hasn't cancelled yet. Keep factoring.`);
     return;
   }
-  note('simpOut', 'ok', `✓ Equal to the difference quotient for every h I tried, <b>and</b> it survives h = 0. Nice factoring. Now go to step 3 and let h → 0.`);
+  note('simpOut', 'ok', `✓ Equal to the difference quotient for every h I tried, <b>and</b> it survives h = 0. Nice factoring. Now go to step 4 and let h → 0.`);
 }
 $('simpBtn').onclick = checkSimp;
 $('simpIn').onkeydown = e => { if (e.key === 'Enter') checkSimp(); };
