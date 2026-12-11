@@ -25,8 +25,11 @@ the difference quotient [f(x+h) − f(x)] / h.
   use x and h; the problem's point comes in at step 4. Steps appear one at a
   time (`reveal()`): each opens when the one before it is done (1 → 2 on
   the first feed, → 3 when both heights are in, → 4 when rise/run is built,
-  → 5 at the plugged-in quotient, → 6 after *Plug in h = 0*, → 7 and the
-  hints after keep-switch-flip, → 8 once the rewrite survives h = 0). Changing function starts over at 1.
+  → 5 at the plugged-in quotient, → 6 after *Plug in h = 0*, each part of 6
+  after the one before, → 7 when the top is simplified, → 8 and the hints
+  after keep-switch-flip, → 9 once the typed quotient survives h = 0).
+  Changing function starts over at 1. Step numbers are assigned on the fly
+  (`renumber()`): √x has no keep-switch-flip, so its steps run 1–8.
   1. *Meet the machine.* The student drags something into f(▢): an emoji
      (🙂 🍕 🐸 📦 🚲), a number (3 and −2; 4 and 9 for √x) or x. The rule
      f(?) = 1/? fills every box with it ("whatever you feed it replaces every
@@ -56,16 +59,27 @@ the difference quotient [f(x+h) − f(x)] / h.
   4. *Plug in x = a.* Pick the quotient with every x replaced by a (slips: only
      the front x replaced, x + h → a, h replaced too). The bike parks at x = a.
   5. *Plug in h = 0* shows the 0/0 and says why the h must cancel first.
-  6. *Keep, switch, flip.* The quotient is shown as (top) ÷ h/1; the student
-     drags the top into **keep**, × into **switch** and 1/h into **flip**
-     (distractors ÷, +, h, −h, each refused with why). Result:
-     (top) × 1/h, with a note to look for an h on top to cancel the 1/h.
-  7. *Rewrite it so the h cancels.* The student types their simplified
+  6. *Simplify the top.* Three drag-in parts, each opening after the one
+     before (data in `SIMP`), each with three tiles and a reason for each
+     wrong one:
+     - 1/x, *combine the top*: common denominator a(a+h) (not a + h + a or
+       a + h); rewrite as a/(a(a+h)) − (a+h)/(a(a+h)) (not tops unchanged or
+       swapped); subtract to −h/(a(a+h)) (not h, not 2a + h).
+     - x² and x³, *expand and factor*: expand (no splitting, middle terms
+       right), subtract f(a) (cancels, doesn't double), factor out one h.
+     - √x, *conjugate*: multiply by √(a+h) + √a, top becomes (a+h) − a, then
+       h/(h(√(a+h) + √a)) with the bottom kept factored; the h's are struck
+       through here and keep-switch-flip is skipped.
+  7. *Keep, switch, flip* (not for √x). The simplified top ÷ h/1; the
+     student drags it into **keep**, × into **switch** and 1/h into **flip**
+     (distractors ÷, +, h, −h, each refused with why). Result: top × 1/h with
+     the h's struck through, e.g. −h/(2(2+h)) × 1/h = −1/(2(2+h)).
+  8. *Write what's left.* The student types their simplified
      quotient (still in h). The page parses it (no `eval`), shows how it read
      it, and checks it numerically against the difference quotient at several
      h. Three outcomes: not equal (with the h where it fails), equal but still
      0/0 at h = 0 ("keep factoring"), or equal and defined at h = 0.
-  8. *Let h → 0.* Checks the final number.
+  9. *Let h → 0.* Checks the final number.
   - *Factoring hints* (one at a time), then *the worked solution* one line at
     a time with a reason under each line. In the cancel step the h's are
     struck through (`\cancel`, red slash).

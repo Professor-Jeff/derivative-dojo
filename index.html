@@ -118,6 +118,9 @@
   #tilesE .tile { font-size: 1.5rem; padding: .15rem .45rem; }
   .dqbox.kcf { gap: .6rem; align-items: flex-start; }
   .kcol { display: flex; flex-direction: column; align-items: center; gap: .2rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+  .tpart { margin-top: .5rem; padding-top: .45rem; border-top: 1px dashed var(--line); }
+  .tpart:first-child { border-top: 0; padding-top: 0; }
+  .tpart .q { margin: .15rem 0; font-size: .93rem; }
   .tilelbl { text-align: center; font-size: .82rem; font-weight: 600; color: var(--bike); letter-spacing: .02em; margin: .5rem 0 -.15rem; }
   .tiles { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: .5rem 0; }
   .tile { min-width: 3.4rem; min-height: 2.3rem; padding: .2rem .6rem; border: 2px solid #57606a; border-radius: 8px; background: #fff; box-shadow: 0 2px 0 #b6bec8; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -217,7 +220,7 @@
       <h2>Now do it by hand: find <span id="workGoal"></span></h2>
 
       <div class="task" id="machTask">
-        <h3>1. Meet the machine</h3>
+        <h3><span class="sn"></span>Meet the machine</h3>
         <p><i>f</i> is a machine: whatever you put in the parentheses gets fed in. Drag something into the machine: a symbol, a number, or <i>x</i>. Try a few.</p>
         <div class="tilelbl">Drag one into f(&nbsp;) <span aria-hidden="true">↓</span></div>
         <div class="tiles" id="tilesE"></div>
@@ -226,7 +229,7 @@
       </div>
 
       <div class="task" id="feedTask" hidden>
-        <h3>2. Find the wheels</h3>
+        <h3><span class="sn"></span>Find the wheels</h3>
         <p>Which wheel of the bike sits at <i>x</i>, and which at <i>x + h</i>? Drag a wheel off the bike in the picture into its row. (The wheels on the big graph work too.)</p>
         <div class="tilelbl">Drag a wheel off this bike <span aria-hidden="true">↓</span></div>
         <svg id="mini" viewBox="0 0 360 200" role="group" aria-label="Picture of the bike on the curve, with x and x + h marked on the x-axis. Each wheel can be picked up."></svg>
@@ -245,7 +248,7 @@
       </div>
 
       <div class="task" id="riseTask" hidden>
-        <h3>3. Rise over run: the bike's tilt</h3>
+        <h3><span class="sn"></span>Rise over run: the bike's tilt</h3>
         <p>The tilt is rise ÷ run. <b>Rise</b>: how much higher the front wheel is than the back wheel. <b>Run</b>: how far apart the wheels are along the road.</p>
         <div class="tilelbl">Drag into the boxes <span aria-hidden="true">↓</span></div>
         <div class="tiles" id="tilesR"></div>
@@ -258,7 +261,7 @@
       </div>
 
       <div class="task" id="plugTask" hidden>
-        <h3>4. Now the problem's point: <span id="plugHead"></span></h3>
+        <h3><span class="sn"></span>Now the problem's point: <span id="plugHead"></span></h3>
         <p>Feed the problem's point into the tilt you just built. Every <i>x</i> becomes <span id="plugA"></span>; <i>h</i> stays <i>h</i>.</p>
         <div class="tilelbl">Drag the right one into the box <span aria-hidden="true">↓</span></div>
         <div class="tiles" id="tilesP"></div>
@@ -267,15 +270,21 @@
       </div>
 
       <div class="task" id="zeroTask" hidden>
-        <h3>5. Why can't we just plug in h = 0?</h3>
+        <h3><span class="sn"></span>Why can't we just plug in h = 0?</h3>
         <div class="eq" id="eqA"></div>
         <div class="btns"><button id="tryZero">Plug in h = 0</button></div>
         <div id="zeroOut"></div>
       </div>
 
+      <div class="task" id="topTask" hidden>
+        <h3><span class="sn"></span><span id="topTitle"></span></h3>
+        <p id="topIntro"></p>
+        <div id="topParts"></div>
+      </div>
+
       <div class="task" id="kcfTask" hidden>
-        <h3>6. Keep, switch, flip</h3>
-        <p>The big fraction is the top <b>divided by</b> <i>h</i>, and <i>h</i> is the fraction <i>h</i>/1. To divide by a fraction: <b>keep</b> the first part, <b>switch</b> ÷ to ×, <b>flip</b> the fraction you divide by.</p>
+        <h3><span class="sn"></span>Keep, switch, flip</h3>
+        <p>Now the top is simplified, and the big fraction is that top <b>divided by</b> <i>h</i>. <i>h</i> is the fraction <i>h</i>/1. To divide by a fraction: <b>keep</b> the first part, <b>switch</b> ÷ to ×, <b>flip</b> the fraction you divide by.</p>
         <div class="eq" id="kcfEq"></div>
         <div class="tilelbl">Drag into keep, switch, flip <span aria-hidden="true">↓</span></div>
         <div class="tiles" id="tilesK"></div>
@@ -288,8 +297,8 @@
       </div>
 
       <div class="task" id="simpTask" hidden>
-        <h3>7. Rewrite it so the h cancels</h3>
-        <p>Do the algebra on paper. When the h on the bottom has cancelled, type what is left. It can (and should) still have h in it.</p>
+        <h3><span class="sn"></span>Write what's left</h3>
+        <p>Type the quotient after the h has cancelled. It can (and should) still have h in it. The page checks it against the bike's tilt.</p>
         <div class="inrow">
           <input type="text" id="simpIn" placeholder="e.g. -1/(2(2+h))" autocomplete="off" spellcheck="false" aria-label="your simplified difference quotient">
           <button id="simpBtn" class="primary">Check my algebra</button>
@@ -300,7 +309,7 @@
       </div>
 
       <div class="task" id="ansTask" hidden>
-        <h3>8. Now let h → 0</h3>
+        <h3><span class="sn"></span>Now let h → 0</h3>
         <div class="inrow">
           <span id="ansLbl"></span>
           <input type="text" id="ansIn" placeholder="a number, e.g. -1/4" autocomplete="off" spellcheck="false" aria-label="your value of the derivative">
@@ -410,6 +419,97 @@ const FNS = {
 // Plain-text f(…) for labels on the graph.
 const PL = t => (t.length > 1 ? `(${t})` : t);
 const PLAIN = { recip: t => `1/${PL(t)}`, square: t => `${PL(t)}²`, sqrt: t => `√${PL(t)}`, cube: t => `${PL(t)}³` };
+// Polynomial in h from coefficients [c0, c1, c2, c3] (c_k · h^k), as TeX.
+function poly(cs) {
+  let out = '';
+  cs.forEach((c, k) => {
+    if (!c) return;
+    const body = k === 0 ? '' : k === 1 ? 'h' : `h^${k}`;
+    if (!out) out = (k === 0 ? String(c) : c === 1 ? '' : c === -1 ? '-' : String(c)) + body;
+    else out += sgnTerm(c, body);
+  });
+  return out || '0';
+}
+// Step "simplify the top": three drag-in parts per function. Each tile {t, ok} or {t, msg}.
+// T is the simplified top; Tx the same with the h struck through; rem what's left after cancelling.
+const SIMP = {
+  recip: a => ({
+    title: 'Combine the top: common denominator',
+    intro: 'The top is two fractions, one minus the other. Make it one fraction.',
+    parts: [
+      { q: `What common denominator do the two fractions share?`, lhs: `\\frac{1}{${a}+h}\\;,\\;\\frac{1}{${a}}:\\quad\\text{common denominator} =`, tiles: [
+        { t: `${a}+h+${a}`, msg: 'Multiply the bottoms, don\'t add them: the common denominator has to be a multiple of both bottoms.' },
+        { t: `${a}(${a}+h)`, ok: true },
+        { t: `${a}+h`, msg: `That works for the first fraction only. The second bottom is ${a}, so the common denominator needs the factor ${a} too.` }] },
+      { q: 'Rewrite both fractions over it: multiply the top and bottom of each by the factor it is missing.', lhs: `\\frac{1}{${a}+h}-\\frac{1}{${a}} =`, tiles: [
+        { t: `\\frac{1}{${a}(${a}+h)}-\\frac{1}{${a}(${a}+h)}`, msg: 'You changed the bottoms but not the tops. Multiply the top <b>and</b> the bottom by the same thing.' },
+        { t: `\\frac{${a}+h}{${a}(${a}+h)}-\\frac{${a}}{${a}(${a}+h)}`, msg: `Swapped: 1/(${a}+h) is missing the factor ${a}, so its top becomes ${a}; 1/${a} is missing (${a}+h).` },
+        { t: `\\frac{${a}}{${a}(${a}+h)}-\\frac{${a}+h}{${a}(${a}+h)}`, ok: true }] },
+      { q: 'Now subtract the tops. Watch the sign.', lhs: `\\frac{${a}-(${a}+h)}{${a}(${a}+h)} =`, tiles: [
+        { t: `\\frac{h}{${a}(${a}+h)}`, msg: `Watch the sign: you subtract the <b>whole</b> ${a} + h, so ${a} − ${a} − h = −h.` },
+        { t: `\\frac{-h}{${a}(${a}+h)}`, ok: true },
+        { t: `\\frac{${2 * a}+h}{${a}(${a}+h)}`, msg: `That adds the tops. The top is ${a} <b>minus</b> (${a} + h).` }] },
+    ],
+    T: `\\frac{-h}{${a}(${a}+h)}`, Tx: `\\frac{-${XH}}{${a}(${a}+h)}`, rem: `\\frac{-1}{${a}(${a}+h)}`,
+  }),
+  square: a => ({
+    title: 'Simplify the top: expand and factor',
+    intro: `The top is (${a}+h)² − ${a < 0 ? `(${a})` : a}². Multiply it out, cancel, and pull out the h.`,
+    parts: [
+      { q: `Expand. (${a}+h)² means (${a}+h)(${a}+h).`, lhs: `(${a}+h)^2 =`, tiles: [
+        { t: poly([a * a, 0, 1]), msg: `Squaring doesn't split over +: (${a}+h)(${a}+h) has a middle term, ${a}·h twice.` },
+        { t: poly([a * a, 2 * a, 1]), ok: true },
+        { t: poly([a * a, a, 1]), msg: `The middle term comes twice: ${a}·h + h·${a} = ${2 * a}h.` }] },
+      { q: `Subtract f(${a}) = ${a * a}. What cancels?`, lhs: `${poly([a * a, 2 * a, 1])} - ${a * a} =`, tiles: [
+        { t: poly([2 * a * a, 2 * a, 1]), msg: `Subtracting ${a * a} cancels the ${a * a}; it doesn't double it.` },
+        { t: poly([0, 2 * a, 0]), msg: 'Only the number cancels; the h² stays.' },
+        { t: poly([0, 2 * a, 1]), ok: true }] },
+      { q: 'Every term has an h in it. Factor it out.', lhs: `${poly([0, 2 * a, 1])} =`, tiles: [
+        { t: `h(${poly([2 * a, 1])})`, ok: true },
+        { t: `h(${poly([2 * a, 0, 1])})`, msg: `Take <b>one</b> h out of each term: ${2 * a}h → ${2 * a}, h² → h.` },
+        { t: `h^2(${poly([2 * a, 1])})`, msg: `Only one h is in every term (${2 * a}h has just one).` }] },
+    ],
+    T: `h(${poly([2 * a, 1])})`, Tx: `${XH}(${poly([2 * a, 1])})`, rem: poly([2 * a, 1]),
+  }),
+  cube: a => ({
+    title: 'Simplify the top: expand and factor',
+    intro: `The top is (${a}+h)³ − ${a < 0 ? `(${a})` : a}³. Multiply it out, cancel, and pull out the h.`,
+    parts: [
+      { q: `Expand. (${a}+h)³ = (${a}+h)(${a}+h)(${a}+h); the pattern is 1, 3, 3, 1.`, lhs: `(${a}+h)^3 =`, tiles: [
+        { t: poly([a ** 3, 3 * a * a, 3 * a, 1]), ok: true },
+        { t: poly([a ** 3, 0, 0, 1]), msg: 'Cubing doesn\'t split over +: multiplying out (a+h)(a+h)(a+h) gives middle terms.' },
+        { t: poly([a ** 3, a * a, a, 1]), msg: 'The middle coefficients are 3 and 3 (the pattern is 1, 3, 3, 1).' }] },
+      { q: `Subtract f(${a}) = ${a ** 3}. What cancels?`, lhs: `${poly([a ** 3, 3 * a * a, 3 * a, 1])} - ${a ** 3 < 0 ? `(${a ** 3})` : a ** 3} =`, tiles: [
+        { t: poly([0, 3 * a * a, 0, 0]), msg: 'Only the number cancels; the h² and h³ terms stay.' },
+        { t: poly([0, 3 * a * a, 3 * a, 1]), ok: true },
+        { t: poly([2 * a ** 3, 3 * a * a, 3 * a, 1]), msg: `Subtracting ${a ** 3} cancels the ${a ** 3}; it doesn't double it.` }] },
+      { q: 'Every term has an h in it. Factor it out.', lhs: `${poly([0, 3 * a * a, 3 * a, 1])} =`, tiles: [
+        { t: `h(${poly([3 * a * a, 0, 3 * a, 1])})`, msg: 'Take <b>one</b> h out of each term: h → 1, h² → h, h³ → h².' },
+        { t: `h(${poly([3 * a * a, 3 * a, 1])})`, ok: true },
+        { t: `h^2(${poly([3 * a * a, 3 * a, 1])})`, msg: 'Only one h is in every term.' }] },
+    ],
+    T: `h(${poly([3 * a * a, 3 * a, 1])})`, Tx: `${XH}(${poly([3 * a * a, 3 * a, 1])})`, rem: poly([3 * a * a, 3 * a, 1]),
+  }),
+  sqrt: a => { const r = sq(a), R = r !== null ? r : `\\sqrt{${a}}`, S = `\\sqrt{${a}+h}`; return {
+    title: 'Simplify the top: multiply by the conjugate',
+    intro: `Square roots don't expand. The trick is the <b>conjugate</b>: the same two terms with + in the middle. Multiplying top and bottom by it is multiplying by 1.`,
+    parts: [
+      { q: 'Multiply the top and the bottom by…', lhs: `\\frac{${S}-${R}}{h}\\cdot\\frac{\\square}{\\square},\\quad \\square =`, tiles: [
+        { t: `${S}-${R}`, msg: `That's the top itself. The conjugate flips the sign in the middle: √(${a}+h) + ${R}.` },
+        { t: `${S}+${R}`, ok: true },
+        { t: S, msg: `Use the whole conjugate, √(${a}+h) + ${R}, so the middle terms cancel.` }] },
+      { q: 'Multiply out the top: (A − B)(A + B) = A² − B².', lhs: `(${S}-${R})(${S}+${R}) =`, tiles: [
+        { t: `(${a}+h)^2-${a}^2`, msg: `Here A = √(${a}+h), so A² = ${a} + h: squaring undoes the root.` },
+        { t: `(${a}+h)-${a}`, ok: true },
+        { t: `(${a}+h)+${a}`, msg: 'A difference of squares is A² <b>minus</b> B².' }] },
+      { q: 'Simplify the top, and keep the bottom factored.', lhs: `\\frac{(${a}+h)-${a}}{h(${S}+${R})} =`, tiles: [
+        { t: `\\frac{${2 * a}+h}{h(${S}+${R})}`, msg: `The ${a}'s cancel: (${a} + h) − ${a} = h.` },
+        { t: `\\frac{h}{h\\,${S}+${R}}`, msg: `Keep the bottom factored: h times the whole (√(${a}+h) + ${R}), so the h can cancel.` },
+        { t: `\\frac{h}{h(${S}+${R})}`, ok: true }] },
+    ],
+    noKcf: true, done: [`\\frac{h}{h(${S}+${R})} = \\frac{${XH}}{${XH}(${S}+${R})} = \\frac{1}{${S}+${R}}`],
+  }; },
+};
 function pw(a, n) { return a < 0 ? `(${a})^${n}` : `${a ** n}`; }
 function fracTex(p, q) {
   const g = gcd(Math.abs(p), Math.abs(q)); p /= g; q /= g;
@@ -845,12 +945,17 @@ function dropOn(item, slot) {
   $(r.out).innerHTML = '';
   r.done();
 }
-document.querySelectorAll('.slot').forEach(s => {
+function wireSlot(s) {
   s.dataset.label = s.getAttribute('aria-label');
   const go = () => { if (sel) dropOn(sel, s); };
   s.addEventListener('click', go);
   s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-});
+}
+document.querySelectorAll('.slot').forEach(wireSlot);
+// Step numbers are assigned in order, skipping steps a function doesn't use (√x has no keep-switch-flip).
+const TASKS = ['machTask', 'feedTask', 'riseTask', 'plugTask', 'zeroTask', 'topTask', 'kcfTask', 'simpTask', 'ansTask'];
+function renumber() { let n = 0; TASKS.forEach(id => { const t = $(id); t.querySelector('.sn').textContent = t.dataset.skip ? '' : (++n) + '. '; }); }
+const stepNo = id => { let n = 0; for (const t of TASKS) { if ($(t).dataset.skip) continue; n++; if (t === id) return n; } };
 [svg, $('mini')].forEach(node => {
   const wheelOf = e => e.target.closest && e.target.closest('[data-wheel]');
   node.addEventListener('pointerdown', e => { const t = wheelOf(e); if (!t) return; stopAnim(); startDrag(e, wheelItem(t.dataset.wheel), t); });
@@ -867,7 +972,7 @@ function buildFeed() {
   sel = null; S.rev = {}; S.placedW = {}; S.wheelsOpen = true; S.selWheel = null; FEED.showH = null;
   document.querySelectorAll('.slot').forEach(s => { s.classList.remove('filled', 'armed', 'hover', 'bounce', 'fed'); s.innerHTML = ''; s.tabIndex = 0; s.title = 'Drop a tile here'; s.setAttribute('aria-label', s.dataset.label); });
   ['feedROut', 'feedPOut', 'feedKOut'].forEach(id => { $(id).innerHTML = ''; });
-  ['feedTask', 'feedH', 'hpartX', 'hpartXH', 'riseTask', 'plugTask', 'zeroTask', 'kcfTask', 'simpTask', 'ansTask', 'hintTask'].forEach(id => { $(id).hidden = true; });
+  ['feedTask', 'feedH', 'hpartX', 'hpartXH', 'riseTask', 'plugTask', 'zeroTask', 'topTask', 'kcfTask', 'simpTask', 'ansTask', 'hintTask'].forEach(id => { $(id).hidden = true; });
   $('machOut').innerHTML = ''; S.fed = false; S.wheelsOpen = false; $('feedWOut').innerHTML = '';
   setEmoji(S.emo);
 
@@ -926,9 +1031,38 @@ function buildFeed() {
     { t: q(f.tex(String(a)), f.tex(String(a)), 'h'), msg: `x + h becomes ${a} + h, not ${a}: the front wheel is still h ahead of the back one. (This one is 0 for every h.)` },
     { t: q(f.tex(`${a}+${Pa}`), f.tex(String(a)), String(a)), msg: `Only x becomes ${a}. h is the gap between the wheels; it stays h.` },
   ];
-  // --- step 6: keep, switch, flip
-  const TOP = `${f.tex(`${a}+h`)} - ${f.tex(String(a))}`, TOPP = `\\left(${TOP}\\right)`;
-  tex($('kcfEq'), `\\frac{${TOP}}{h} \\;=\\; ${TOPP} \\div \\frac{h}{1}`, true);
+  // --- simplify the top (three drag-in parts, each opens after the one before)
+  const SD = SIMP[S.key](a), TOP = `${f.tex(`${a}+h`)} - ${f.tex(String(a))}`;
+  $('topTitle').textContent = SD.title; $('topIntro').innerHTML = SD.intro; colorItalics($('topIntro'));
+  if (SD.noKcf) $('kcfTask').dataset.skip = '1'; else delete $('kcfTask').dataset.skip;
+  renumber();
+  const TPs = $('topParts'); TPs.innerHTML = '';
+  const topChecks = {};
+  SD.parts.forEach((pt, i) => {
+    const d = document.createElement('div'); d.className = 'tpart'; d.id = 'tpart' + i; d.hidden = i > 0;
+    d.innerHTML = `<p class="q">${pt.q}</p><div class="tilelbl">Drag the right one into the box <span aria-hidden="true">↓</span></div><div class="tiles"></div>
+      <div class="dqbox" style="align-items:center;gap:.5rem"><span class="lhs"></span><span class="slot wide" data-slot="t${i}" data-g="T${i}" tabindex="0" role="button" aria-label="answer for this part, empty box"></span></div><div id="tout${i}"></div>`;
+    TPs.appendChild(d);
+    tex(d.querySelector('.lhs'), '\\displaystyle ' + pt.lhs); wireSlot(d.querySelector('.slot'));
+    const tt = d.querySelector('.tiles');
+    pt.tiles.forEach((c, k) => makeTile(tt, inlineTex('\\displaystyle ' + c.t), String(k), 'T' + i));
+    topChecks['t' + i] = v => { const c = pt.tiles[+v];
+      return { out: 'tout' + i, ok: !!c.ok, msg: c.msg, done: () => {
+        tt.querySelectorAll('.tile').forEach(t => { t.disabled = true; });
+        if (i < SD.parts.length - 1) { reveal('tpart' + (i + 1)); return; }
+        if (SD.noKcf) {
+          okRows('tout' + i, SD.done, '✓ The top simplified to just h, and the h on the bottom is a separate factor: they cancel.', 'Next: type what is left, then let h → 0.');
+          reveal('simpTask'); reveal('hintTask');
+        } else {
+          okRows('tout' + i, [`\\frac{${TOP}}{h} = \\frac{${SD.T}}{h}`], '✓ The top is one simple expression now, and it has an h in it.', 'Next: divide it by h.');
+          reveal('kcfTask');
+        }
+      } };
+    };
+  });
+  // --- keep, switch, flip (on the simplified top)
+  const TOPP = SD.T || '';
+  tex($('kcfEq'), `\\frac{${TOPP}}{h} \\;=\\; ${TOPP} \\div \\frac{h}{1}`, true);
   const KT = { div: '\\div', inv: '\\frac{1}{h}', top: TOPP, mul: '\\times', h: 'h', plus: '+', negh: '-h' };
   const tK = $('tilesK'); tK.innerHTML = '';
   ['div', 'inv', 'top', 'mul', 'h', 'plus', 'negh'].forEach(v => makeTile(tK, inlineTex('\\displaystyle ' + KT[v]), v, 'K'));
@@ -937,9 +1071,9 @@ function buildFeed() {
     placedK[k] = true; tK.querySelector(`[data-v=${{ kk: 'top', ks: 'mul', kf: 'inv' }[k]}]`).disabled = true;
     if (!(placedK.kk && placedK.ks && placedK.kf)) return;
     tK.querySelectorAll('.tile').forEach(t => { t.disabled = true; });
-    okRows('feedKOut', [`\\frac{${TOP}}{h} = ${TOPP} \\div \\frac{h}{1}`, `= ${TOPP} \\times \\frac{1}{h}`],
-      '✓ Dividing by h is the same as multiplying by 1/h. Keep that 1/h off to the side: once the top is simplified, look for an h up there to cancel it with.',
-      'Next: simplify the top and cancel.');
+    okRows('feedKOut', [`\\frac{${TOPP}}{h} = ${TOPP} \\div \\frac{h}{1}`, `= ${TOPP} \\times \\frac{1}{h}`, `= ${SD.Tx} \\times \\frac{1}{${XH}} = ${SD.rem}`],
+      '✓ Dividing by h is multiplying by 1/h, and the h on top cancels it (fine, because h ≠ 0 while we take the limit).',
+      'Next: type what is left, then let h → 0.');
     reveal('simpTask'); reveal('hintTask');
   };
   const tP = $('tilesP'); tP.innerHTML = '';
@@ -981,8 +1115,9 @@ function buildFeed() {
              x: 'x is where the back wheel <b>is</b>. The run is how far apart the wheels are: (x + h) − x = h.',
              fx: 'That\'s a height (a y-value). The run goes along the road: from x to x + h.',
              fxh: 'That\'s a height (a y-value). The run goes along the road: from x to x + h.' }[v] }),
+    ...topChecks,
     kk: v => ({ out: 'feedKOut', ok: v === 'top', done: kDone('kk'),
-      msg: v === 'h' ? '<b>Keep</b> means keep the first part, the top, exactly as it is. h is what you divide by: it gets flipped.' : '<b>Keep</b> means keep the first part exactly as it is: the whole top, f(a + h) − f(a).' }),
+      msg: v === 'h' ? '<b>Keep</b> means keep the first part, the top, exactly as it is. h is what you divide by: it gets flipped.' : '<b>Keep</b> means keep the first part exactly as it is: the whole simplified top.' }),
     ks: v => ({ out: 'feedKOut', ok: v === 'mul', done: kDone('ks'),
       msg: { div: '<b>Switch</b> means change it: dividing becomes multiplying.', plus: '<b>Switch</b> ÷ to ×, not to + or −.', minus: '<b>Switch</b> ÷ to ×, not to + or −.' }[v] || '<b>Switch</b> is about the operation: ÷ becomes ×.' }),
     kf: v => ({ out: 'feedKOut', ok: v === 'inv', done: kDone('kf'),
@@ -1029,7 +1164,7 @@ function note(id, cls, html) { $(id).innerHTML = `<p class="note ${cls}">${html}
 function inlineTex(s) { const sp = document.createElement('span'); tex(sp, s); return sp.outerHTML; }
 
 $('tryZero').onclick = () => {
-  reveal('kcfTask');
+  reveal('topTask');
   const f = F(), a = S.a, A = f.f(a);
   note('zeroOut', 'bad', `${inlineTex(`\\frac{${f.tex(a + '+' + HV(0))} - ${f.tex(String(a))}}{${HV(0)}} = \\frac{${texNum(A)} - ${texNum(A)}}{${HV(0)}} = \\frac{0}{${HV(0)}}`)}<br>
     0/0 isn't an answer: it means "the top and the bottom both vanish." The h on the bottom has to be <b>cancelled</b> before h = 0 is allowed. That means finding a factor of h hiding in the top.`);
@@ -1047,7 +1182,7 @@ function checkSimp() {
   const f = F(), a = S.a, env = h => ({ h, x: a, a });
   if (!hasVar(t, 'h')) {
     const v = evalT(t, env(0));
-    note('simpOut', 'info', `That's a single number (${fmt(v)}), with no h left. Here I'm asking for the quotient <i>after</i> cancelling, while it still has h in it, e.g. ${inlineTex(S.key === 'square' ? `${2 * a}+h` : '\\ldots h \\ldots')}. Put the final number in step 8.`);
+    note('simpOut', 'info', `That's a single number (${fmt(v)}), with no h left. Here I'm asking for the quotient <i>after</i> cancelling, while it still has h in it, e.g. ${inlineTex(S.key === 'square' ? `${2 * a}+h` : '\\ldots h \\ldots')}. Put the final number in step ${stepNo('ansTask')}.`);
     return;
   }
   const hs = [0.37, -0.21, 0.83, 0.05, -0.43, 1.3, 0.011].filter(h => f.dom(a + h));
@@ -1064,7 +1199,7 @@ function checkSimp() {
     return;
   }
   reveal('ansTask');
-  note('simpOut', 'ok', `✓ Equal to the difference quotient for every h I tried, <b>and</b> it survives h = 0. Nice factoring. Now go to step 8 and let h → 0.`);
+  note('simpOut', 'ok', `✓ Equal to the difference quotient for every h I tried, <b>and</b> it survives h = 0. Nice factoring. Now go to step ${stepNo('ansTask')} and let h → 0.`);
 }
 $('simpBtn').onclick = checkSimp;
 $('simpIn').onkeydown = e => { if (e.key === 'Enter') checkSimp(); };
