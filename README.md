@@ -65,7 +65,7 @@ the difference quotient [f(x+h) − f(x)] / h.
   - *Factoring hints* (one at a time), then *the worked solution* one line at
     a time with a reason under each line. In the cancel step the h's are
     struck through (`\cancel`, red slash).
-- **Every h is purple** in all rendered math (and on the graph's run label and
+- **Every h is purple and every x pink** in all rendered math (and on the graph's run label and
   the h slider), so students can follow it to where it cancels. `colorH()` in
   `tex()` does this; it skips command names and `\text{…}`.
 

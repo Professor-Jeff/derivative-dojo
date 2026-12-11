@@ -509,7 +509,7 @@ const texNum = v => fmt(v).replace('−', '-');
 const HCOL = '#7c3aed';
 const colorH = s => s.replace(/\\text\{[^}]*\}|\\[a-zA-Z]+|#[0-9a-fA-F]{6}|h/g, m => (m === 'h' ? `{\\textcolor{${HCOL}}{h}}` : m));
 function tex(el, s, display) {
-  s = colorH(s);
+  s = colorX(colorH(s));
   if (window.katex) { try { katex.render(s, el, { throwOnError: false, strict: false, displayMode: !!display }); return; } catch (e) {} }
   el.textContent = s;
 }
@@ -651,8 +651,9 @@ function drawMini() {
   const P = [sx(x0), sy(f.f(x0))], Q = [sx(x0 + h0), sy(f.f(x0 + h0))];
   el('line', { x1: P[0], y1: P[1], x2: P[0], y2: ay, class: 'drop' }, g);
   el('line', { x1: Q[0], y1: Q[1], x2: Q[0], y2: ay, class: 'drop' }, g);
-  el('text', { x: P[0], y: ay + 17, class: 'mlbl', 'text-anchor': 'middle' }, g, 'x');
-  el('text', { x: Q[0], y: ay + 17, class: 'mlbl', 'text-anchor': 'middle' }, g, 'x + h');
+  el('text', { x: P[0], y: ay + 17, class: 'mlbl', 'text-anchor': 'middle', style: `fill:${XCOL}` }, g, 'x');
+  const xh = el('text', { x: Q[0], y: ay + 17, class: 'mlbl', 'text-anchor': 'middle' }, g);
+  el('tspan', { style: `fill:${XCOL}` }, xh, 'x'); el('tspan', {}, xh, ' + '); el('tspan', { style: `fill:${HCOL}` }, xh, 'h');
   // rise/run triangle UNDER the bike: corner below the higher wheel, so the legs stay clear of the frame
   const up = Q[1] < P[1], low = up ? P : Q, high = up ? Q : P, C = [high[0], low[1]];
   el('line', { x1: low[0], y1: low[1], x2: C[0], y2: C[1], class: 'leg' }, g);
@@ -704,8 +705,8 @@ function live() {
   const A = f.dom(x) ? f.f(x) : NaN, B = f.dom(xb) ? f.f(xb) : NaN;
   const box = $('eqLive'); box.innerHTML = '';
   const rows = [
-    colorX(`f(x) = ${f.ftex}`),
-    colorX(`\\frac{f(x+h)-f(x)}{h} = \\frac{${f.tex('x+h')} - ${f.tex('x')}}{h}`),
+    `f(x) = ${f.ftex}`,
+    `\\frac{f(x+h)-f(x)}{h} = \\frac{${f.tex('x+h')} - ${f.tex('x')}}{h}`,
     `= \\frac{${f.tex(plus(x, h))} - ${f.tex('X').replace('X', xNum(x))}}{${HV(texNum(h))}}`,
   ];
   if (h === 0) rows.push(`= \\frac{${texNum(A)} - ${texNum(A)}}{${HV(0)}} = \\frac{0}{${HV(0)}}\\;\\;\\text{?!}`);
@@ -959,6 +960,15 @@ function buildFeed() {
 }
 
 // ---------- problem panel ----------
+function colorItalics(root) {
+  root.querySelectorAll('i').forEach(i => {
+    const t = i.textContent.trim();
+    if (t === 'x') i.style.color = XCOL;
+    else if (t === 'h') i.style.color = HCOL;
+    else if (t === 'x + h') i.innerHTML = `<span style="color:${XCOL}">x</span> + <span style="color:${HCOL}">h</span>`;
+  });
+}
+colorItalics($('work'));
 function setProblem() {
   const f = F(), a = S.a;
   $('prompt').innerHTML = `If ${inlineTex(`f(x) = ${f.ftex}`)}, use the definition of the derivative, ${inlineTex('\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}')}, to find ${inlineTex(`f'(${a})`)}.`;
