@@ -198,7 +198,7 @@
 
     <div class="card">
       <h2>Shrinking-bike table <span class="small">(back wheel at <i>x</i> = <span id="tblX"></span>)</span></h2>
-      <table id="tbl"><thead><tr><th>h</th><th>f(x + h)</th><th>f(x)</th><th>tilt = [f(x+h) − f(x)] / h</th></tr></thead><tbody></tbody></table>
+      <table id="tbl"><thead><tr><th style="color:#7c3aed">h</th><th>f(x + h)</th><th>f(x)</th><th>tilt = [f(x+h) − f(x)] / h</th></tr></thead><tbody></tbody></table>
       <p class="small">Watch the last column as h gets small from both sides. What number is it heading toward? Then look at h = 0.</p>
     </div>
   </div>
@@ -691,7 +691,9 @@ function drawBike(g, P, Q, h) {
 }
 
 // ---------- live equation + table ----------
-function plus(x, h) { return h < 0 ? `${texNum(x)} - ${texNum(-h)}` : `${texNum(x)} + ${texNum(h)}`; }
+// The live value of h is drawn in h's purple, so students can match it to the symbol.
+const HV = v => `\\textcolor{${HCOL}}{${v}}`;
+function plus(x, h) { return `${texNum(x)} + ${HV(h < 0 ? '(' + texNum(h) + ')' : texNum(h))}`; }
 function live() {
   const f = F(), x = S.x, h = S.h, xb = x + h;
   const A = f.dom(x) ? f.f(x) : NaN, B = f.dom(xb) ? f.f(xb) : NaN;
@@ -699,10 +701,10 @@ function live() {
   const rows = [
     `f(x) = ${f.ftex}`,
     `\\frac{f(x+h)-f(x)}{h} = \\frac{${f.tex('x+h')} - ${f.tex('x')}}{h}`,
-    `= \\frac{${f.tex(plus(x, h))} - ${f.tex(texNum(x))}}{${texNum(h)}}`,
+    `= \\frac{${f.tex(plus(x, h))} - ${f.tex(texNum(x))}}{${HV(texNum(h))}}`,
   ];
-  if (h === 0) rows.push(`= \\frac{${texNum(A)} - ${texNum(A)}}{0} = \\frac{0}{0}\\;\\;\\text{?!}`);
-  else if (isFinite(A) && isFinite(B)) rows.push(`= \\frac{${texNum(B)} - ${texNum(A)}}{${texNum(h)}}`, `= \\frac{${texNum(B - A)}}{${texNum(h)}} = ${texNum((B - A) / h)}`);
+  if (h === 0) rows.push(`= \\frac{${texNum(A)} - ${texNum(A)}}{${HV(0)}} = \\frac{0}{${HV(0)}}\\;\\;\\text{?!}`);
+  else if (isFinite(A) && isFinite(B)) rows.push(`= \\frac{${texNum(B)} - ${texNum(A)}}{${HV(texNum(h))}}`, `= \\frac{${texNum(B - A)}}{${HV(texNum(h))}} = ${texNum((B - A) / h)}`);
   else rows.push(`\\text{undefined: } ${!isFinite(B) ? 'f(x+h)' : 'f(x)'} \\text{ does not exist}`);
   for (const r of rows) { const d = document.createElement('div'); d.className = 'row'; box.appendChild(d); tex(d, r, true); }
   const tilt = h === 0 ? '0/0' : (isFinite(A) && isFinite(B) ? fmt((B - A) / h) : '—');
@@ -721,9 +723,10 @@ function live() {
     const q = t === 0 ? '0/0' : (isFinite(b) && isFinite(A) ? fmt((b - A) / t, 6) : 'undefined');
     const tr = tb.insertRow(); if (k === best) tr.className = 'near';
     [fmt(t), isFinite(b) ? fmt(b, 6) : 'undefined', isFinite(A) ? fmt(A, 6) : 'undefined', q].forEach(c => { tr.insertCell().textContent = c; });
+    tr.cells[0].style.color = HCOL;
   });
   $('xV').textContent = 'x = ' + fmt(x, 2);
-  $('hV').textContent = 'h = ' + fmt(h);
+  $('hV').innerHTML = `<span style="color:${HCOL}">h</span> = <span style="color:${HCOL}">${fmt(h)}</span>`;
   $('xhV').textContent = 'x + h = ' + fmt(x + h, 3);
 }
 
@@ -971,7 +974,7 @@ function inlineTex(s) { const sp = document.createElement('span'); tex(sp, s); r
 $('tryZero').onclick = () => {
   reveal('simpTask'); reveal('hintTask');
   const f = F(), a = S.a, A = f.f(a);
-  note('zeroOut', 'bad', `${inlineTex(`\\frac{${f.tex(a + '+0')} - ${f.tex(String(a))}}{0} = \\frac{${texNum(A)} - ${texNum(A)}}{0} = \\frac{0}{0}`)}<br>
+  note('zeroOut', 'bad', `${inlineTex(`\\frac{${f.tex(a + '+' + HV(0))} - ${f.tex(String(a))}}{${HV(0)}} = \\frac{${texNum(A)} - ${texNum(A)}}{${HV(0)}} = \\frac{0}{${HV(0)}}`)}<br>
     0/0 isn't an answer: it means "the top and the bottom both vanish." The h on the bottom has to be <b>cancelled</b> before h = 0 is allowed. That means finding a factor of h hiding in the top.`);
 };
 
