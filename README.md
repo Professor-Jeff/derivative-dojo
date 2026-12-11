@@ -25,8 +25,8 @@ the difference quotient [f(x+h) − f(x)] / h.
   use x and h; the problem's point comes in at step 4. Steps appear one at a
   time (`reveal()`): each opens when the one before it is done (1 → 2 on
   the first feed, → 3 when both heights are in, → 4 when rise/run is built,
-  → 5 at the plugged-in quotient, → 6 and the hints after *Plug in h = 0*,
-  → 7 once the rewrite survives h = 0). Changing function starts over at 1.
+  → 5 at the plugged-in quotient, → 6 after *Plug in h = 0*, → 7 and the
+  hints after keep-switch-flip, → 8 once the rewrite survives h = 0). Changing function starts over at 1.
   1. *Meet the machine.* The student drags something into f(▢): an emoji
      (🙂 🍕 🐸 📦 🚲), a number (3 and −2; 4 and 9 for √x) or x. The rule
      f(?) = 1/? fills every box with it ("whatever you feed it replaces every
@@ -56,12 +56,16 @@ the difference quotient [f(x+h) − f(x)] / h.
   4. *Plug in x = a.* Pick the quotient with every x replaced by a (slips: only
      the front x replaced, x + h → a, h replaced too). The bike parks at x = a.
   5. *Plug in h = 0* shows the 0/0 and says why the h must cancel first.
-  6. *Rewrite it so the h cancels.* The student types their simplified
+  6. *Keep, switch, flip.* The quotient is shown as (top) ÷ h/1; the student
+     drags the top into **keep**, × into **switch** and 1/h into **flip**
+     (distractors ÷, +, h, −h, each refused with why). Result:
+     (top) × 1/h, with a note to look for an h on top to cancel the 1/h.
+  7. *Rewrite it so the h cancels.* The student types their simplified
      quotient (still in h). The page parses it (no `eval`), shows how it read
      it, and checks it numerically against the difference quotient at several
      h. Three outcomes: not equal (with the h where it fails), equal but still
      0/0 at h = 0 ("keep factoring"), or equal and defined at h = 0.
-  7. *Let h → 0.* Checks the final number.
+  8. *Let h → 0.* Checks the final number.
   - *Factoring hints* (one at a time), then *the worked solution* one line at
     a time with a reason under each line. In the cancel step the h's are
     struck through (`\cancel`, red slash).
