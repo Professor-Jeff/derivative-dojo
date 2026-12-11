@@ -589,8 +589,11 @@ function draw() {
   if (okA) { el('line', { x1: P[0], y1: P[1], x2: P[0], y2: ay, class: 'drop' }, clip); }
   if (okB && h !== 0) { el('line', { x1: Q[0], y1: Q[1], x2: Q[0], y2: ay, class: 'drop' }, clip); }
   const lblY = Math.min(ay + 30, H - 6);
-  if (P) el('text', { x: P[0], y: lblY, class: 'xlbl', 'text-anchor': h >= 0 ? 'end' : 'start' }, svg, 'x');
-  if (Q && h !== 0) el('text', { x: Q[0], y: lblY, class: 'xlbl', 'text-anchor': h >= 0 ? 'start' : 'end' }, svg, ' x+h ');
+  if (P) el('text', { x: P[0], y: lblY, class: 'xlbl', 'text-anchor': h >= 0 ? 'end' : 'start', style: `fill:${XCOL}` }, svg, 'x');
+  if (Q && h !== 0) {
+    const t = el('text', { x: Q[0], y: lblY, class: 'xlbl', 'text-anchor': h >= 0 ? 'start' : 'end' }, svg);
+    el('tspan', { style: `fill:${XCOL}` }, t, ' x'); el('tspan', {}, t, '+'); el('tspan', { style: `fill:${HCOL}` }, t, 'h ');
+  }
   // rise / run legs
   if ($('legsChk').checked && okA && okB && h !== 0) {
     el('line', { x1: P[0], y1: P[1], x2: Q[0], y2: P[1], class: 'leg' }, clip);
@@ -862,8 +865,9 @@ function buildFeed() {
   // --- step 1a: which wheel sits where
   const wheelDone = (w, part) => () => {
     S.placedW[w] = true;
-    $(part).hidden = false; $('feedH').hidden = false;
-    S.wheelsOpen = !(S.placedW.back && S.placedW.front); draw();
+    const both = S.placedW.back && S.placedW.front;
+    if (both) { $('hpartX').hidden = false; $('hpartXH').hidden = false; reveal('feedH'); }   // heights only once both wheels are in
+    S.wheelsOpen = !both; draw();
   };
   // --- step 1b: each wheel's height
   const tH = $('tilesH'); tH.innerHTML = '';

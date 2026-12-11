@@ -41,7 +41,7 @@ the difference quotient [f(x+h) − f(x)] / h.
      (`drawMini()`, framing in `MINI`) shows x and x + h on the axis and the
      run (h) and rise legs under the bike. The student drags a wheel **off
      that picture** (or off the big graph; click-then-click and Enter work
-     too) into "▢ sits at x" and "▢ sits at x + h"; placed wheels grey out.
+     too) into "▢ sits at x" and "▢ sits at x + h"; placed wheels grey out. The height part stays hidden until both wheels are in.
      Then a one-line
      reminder of the machine appears and the student drags each wheel's
      height into its row: f(x) and f(x + h), from tiles that include the
